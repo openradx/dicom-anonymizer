@@ -6,7 +6,7 @@ class Randomizer {
   }
 
   private async calculateSHADigestWeb(array: Uint8Array): Promise<Uint8Array> {
-    const hashBuffer = await window.crypto.subtle.digest("SHA-256", array as BufferSource);
+    const hashBuffer = await globalThis.crypto.subtle.digest("SHA-256", array as BufferSource);
     return new Promise((resolve) => {
       resolve(new Uint8Array(hashBuffer));
     });
@@ -22,7 +22,7 @@ class Randomizer {
 
   private generateRandomSeed(): string {
     const randomValues = new Uint8Array(20);
-    window.crypto.getRandomValues(randomValues); //-> use in browser env
+    globalThis.crypto.getRandomValues(randomValues); //-> use in browser env
     const seed = Array.from(randomValues, (byte) => byte.toString(16).padStart(2, "0")).join("");
 
     return seed;

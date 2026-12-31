@@ -1,21 +1,32 @@
 {
-  "name": "dicom-web-anonymizer",
+  "name": "@openradx/dicom-anonymizer",
   "version": "0.3.0",
-  "description": "A DICOM web pseudonymization library in JavaScript.",
+  "description": "A DICOM pseudonymization library for browsers and Node.js.",
   "type": "module",
-  "types": "./types/dcm.d.ts",
+  "types": "./dist/types/anonymizer.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/anonymizer.d.ts",
+      "default": "./dist/dicom-anonymizer.mjs"
+    },
+    "./dist/*": "./dist/*"
+  },
   "files": [
     "dist",
     "types"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && tsc -p tsconfig.build.json",
     "build:watch": "vite build --watch",
     "clean": "rm -rf ./dist ./coverage ./.tsbuildinfo",
+    "check:package": "node -e 'import(\"@openradx/dicom-anonymizer\").then((m) => new m.default({ seed: \"1\" }))'",
     "typecheck": "tsc",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -23,7 +34,7 @@
     "test": "vitest run",
     "test:watch": "vitest watch",
     "test:coverage": "vitest run --coverage",
-    "ci": "npm run format:check && npm run lint && npm run typecheck && npm run build && npm run test:coverage",
+    "ci": "npm run format:check && npm run lint && npm run typecheck && npm run build && npm run check:package && npm run test:coverage",
     "prepack": "npm run build"
   },
   "repository": {

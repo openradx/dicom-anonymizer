@@ -39,5 +39,7 @@ jobs:
         run: npm run typecheck
       - name: Build
         run: npm run build
+      - name: Check that the package can be imported
+        run: npm run check:package
       - name: Test
         run: npm run test:coverage

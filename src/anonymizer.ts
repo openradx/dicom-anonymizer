@@ -1,3 +1,6 @@
+// Ships the types of dcmjs with the types of this package, dcmjs has none itself
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference
+/// <reference path="../types/dcm.d.ts" preserve="true" />
 import { data, dataSet } from "dcmjs";
 import AddressAnonymizer from "./addressanonymizer";
 import DateTimeAnonymizer from "./datetimeanonymizer";
@@ -40,9 +43,9 @@ export default class Anonymizer {
   */
 
   private dateOffsetHours = 0;
-  randomizer: Randomizer;
-  addressAnonymizer: AddressAnonymizer;
-  elementHandlers: ElementHandler[];
+  private randomizer: Randomizer;
+  private addressAnonymizer: AddressAnonymizer;
+  private elementHandlers: ElementHandler[];
   // Handlers that leave the element as it is when they handle it
   private keepingHandlers = new Set<ElementHandler>();
   private _options: AnonymizerOptions;
