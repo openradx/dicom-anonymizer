@@ -20,6 +20,8 @@ Some things are deliberately different:
 
 - Private tags are removed by default.
 - Elements that name the issuer of a patient, accession, admission or service episode ID are removed.
+- `PatientBirthDateInAlternativeCalendar` and `PatientDeathDateInAlternativeCalendar` are removed.
+- If original dates are kept, because `protectedTags` contains a date or a private tag or because private tags are kept, `PatientBirthDate` is shifted by an offset of its own. Otherwise the original birth date could be calculated from the kept dates. An age calculated from the birth date is then up to 2 years off. In all other cases, all dates are shifted by the same offset.
 - The name written to `DeidentificationMethod` and `IssuerOfPatientID` is `DICOM_ANONYMIZER`.
 
 ## Installation

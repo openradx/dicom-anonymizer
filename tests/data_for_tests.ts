@@ -158,6 +158,8 @@ export function loadTestInstance(): data.DicomDict {
   populateTag(dataset, "PatientTelephoneNumbers", "123-456-7890");
   populateTag(dataset, "PatientTelecomInformation", "123-456-7890");
   populateTag(dataset, "PatientReligiousPreference", "PRIVATE");
+  populateTag(dataset, "PatientBirthDateInAlternativeCalendar", "13581011");
+  populateTag(dataset, "PatientDeathDateInAlternativeCalendar", "14011011");
   populateTag(dataset, "MedicalRecordLocator", "FILING CABINET 1");
 
   const referencedSOPItem = new data.DicomDict({});
