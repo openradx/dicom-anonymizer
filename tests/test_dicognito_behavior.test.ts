@@ -82,6 +82,34 @@ describe("dicognito behavior", () => {
       });
     });
 
+    it.each(["20200615101500.123456", "202006151015", "2020061510", "20200615", "202006", "2020"])(
+      "should shift %s with a UTC offset like without one after reading a file",
+      async (original) => {
+        async function anonymizeFile(value: string): Promise<string> {
+          populateTag(dataset, "AcquisitionDateTime", value);
+          // Values with an odd length are padded with a space in a file
+          dataset = data.DicomMessage.readFile(dataset.write());
+          await new Anonymizer({ seed: "seed" }).anonymize(dataset);
+          dataset = data.DicomMessage.readFile(dataset.write());
+          return values("AcquisitionDateTime")[0].trimEnd();
+        }
+
+        const plain = await anonymizeFile(original);
+
+        expect(plain).toHaveLength(original.length);
+        expect(await anonymizeFile(`${original}+0100`)).toEqual(`${plain}+0100`);
+        expect(await anonymizeFile(`${original}-0930`)).toEqual(`${plain}-0930`);
+      },
+    );
+
+    it("should keep a datetime of only spaces empty", async () => {
+      populateTag(dataset, "AcquisitionDateTime", "  ");
+
+      await new Anonymizer().anonymize(dataset);
+
+      expect(values("AcquisitionDateTime")).toEqual([""]);
+    });
+
     it("should shift a year or a month from its beginning", async () => {
       populateTag(dataset, "AcquisitionDateTime", "2020", "202001", "20200101");
 
