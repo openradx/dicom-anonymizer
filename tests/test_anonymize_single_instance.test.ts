@@ -4,7 +4,7 @@ import { describe, expect, it, beforeEach } from "vitest";
 import Anonymizer from "../src/anonymizer";
 import { lists } from "../src/lists";
 // Replace with your testing library imports
-import { populateTag, loadTestInstance } from "./data_for_tests";
+import { loadTestInstance, lookupTag, populateTag } from "./data_for_tests";
 
 describe("patient", () => {
   let anonymizer: Anonymizer;
@@ -189,6 +189,14 @@ describe("patient", () => {
     expect(actual).toEqual("DICOM_ANONYMIZER");
   });
 
+  it("should anonymize every value of issuer of patientID", async () => {
+    dataset.dict["00100021"].Value = ["", "SECOND"];
+
+    await expect(anonymizer.anonymize(dataset)).resolves.not.toThrow();
+
+    expect([...dataset.dict["00100021"].Value]).toEqual(["DICOM_ANONYMIZER"]);
+  });
+
   it("should not add issuer of patientID if empty", async () => {
     dataset.dict["00100021"].Value[0] = "";
 
@@ -197,6 +205,22 @@ describe("patient", () => {
     const actual = dataset.dict["00100021"].Value[0];
 
     expect(actual).toEqual("");
+  });
+
+  it("should not add a value to an issuer of patientID without values", async () => {
+    dataset.dict["00100021"].Value = [];
+
+    await expect(anonymizer.anonymize(dataset)).resolves.not.toThrow();
+
+    expect(dataset.dict["00100021"].Value).toHaveLength(0);
+  });
+
+  it("should keep a protected issuer of patientID", async () => {
+    anonymizer = new Anonymizer({ protectedTags: ["IssuerOfPatientID"] });
+
+    await expect(anonymizer.anonymize(dataset)).resolves.not.toThrow();
+
+    expect(dataset.dict["00100021"].Value[0]).toEqual("ISSUEROFPATIENTID");
   });
 
   it("should anonymize female patient name", async () => {
@@ -412,13 +436,8 @@ describe("patient", () => {
 
     await expect(anonymizer.anonymize(dataset)).resolves.not.toThrow();
     for (const elementPath of elementPaths) {
-      const tagDictDate = data.DicomMetaDictionary.nameMap[elementPath];
-      tagDictDate.tag = data.DicomMetaDictionary.unpunctuateTag(tagDictDate.tag);
-      const newDateString = dataset.dict[tagDictDate.tag].Value[0];
-
-      const tagDictTime = data.DicomMetaDictionary.nameMap[elementPath.slice(0, -4) + "Time"];
-      tagDictTime.tag = data.DicomMetaDictionary.unpunctuateTag(tagDictTime.tag);
-      const newTimeString = dataset.dict[tagDictTime.tag].Value[0];
+      const newDateString = dataset.dict[lookupTag(elementPath).tag].Value[0];
+      const newTimeString = dataset.dict[lookupTag(elementPath.slice(0, -4) + "Time").tag].Value[0];
       expect(newDateString).not.toEqual(originalDateString);
       expect(newTimeString, elementPath).not.toEqual(originalTimeString);
     }

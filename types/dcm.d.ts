@@ -35,6 +35,7 @@ declare module "dcmjs" {
       meta: dataSet;
       dict: dataSet;
       upsertTag(tag: string, vr: string, values: string | object);
+      write(writeOptions?: object): ArrayBuffer;
     }
 
     export class DicomMessage {
