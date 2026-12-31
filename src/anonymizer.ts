@@ -3,6 +3,7 @@
 /// <reference path="../types/dcm.d.ts" preserve="true" />
 import { data, dataSet } from "dcmjs";
 import AddressAnonymizer from "./addressanonymizer";
+import BirthDateAnonymizer from "./birthdateanonymizer";
 import DateTimeAnonymizer from "./datetimeanonymizer";
 import FixedValueAnonymizer from "./fixedvalueanonymizer";
 import IDAnonymizer from "./idanonymizer";
@@ -13,6 +14,7 @@ import PrivatTagAnonymizer from "./privatetaganonymizer";
 import Randomizer from "./randomizer";
 import UIAnonymizer from "./uianonymizer";
 import UnwantedElementStripper from "./unwantedelements";
+import { getDateOffsetHours } from "./utils";
 import ValueKeeper from "./valuekeeper";
 
 type ElementHandler = (dataset: dataSet, tag: string) => boolean | Promise<boolean>;
@@ -69,7 +71,9 @@ export default class Anonymizer {
         "00101090", //"MedicalRecordLocator",
         "00101080", //"MilitaryRank",
         "00100050", //"PatientInsurancePlanCodeSequence",
-        "00102201", //"PatientReligiousPreference",
+        "00100033", //"PatientBirthDateInAlternativeCalendar",
+        "00100034", //"PatientDeathDateInAlternativeCalendar",
+        "001021F0", //"PatientReligiousPreference",
         "00102155", //"PatientTelecomInformation",
         "00102154", //"PatientTelephoneNumbers",
         "00101100", //"ReferencedPatientPhotoSequence",
@@ -114,30 +118,30 @@ export default class Anonymizer {
 
     // Always add PrivateTagAnonymizer at the beginning to handle private tags first
     // If anonymizePrivateTags is true, it will delete them; if false, it will skip processing them
-    const privateTagHandler = new PrivatTagAnonymizer(this._options.anonymizePrivateTags ?? true)
-      .anonymize;
+    const removePrivateTags = this._options.anonymizePrivateTags ?? true;
+    const privateTagHandler = new PrivatTagAnonymizer(removePrivateTags).anonymize;
     this.elementHandlers.unshift(privateTagHandler);
     this.keepingHandlers.add(privateTagHandler);
 
+    let keepsDates = !removePrivateTags;
+
     if (this._options.protectedTags) {
-      const protectedTagHandler = new ValueKeeper(this._options.protectedTags).keep;
+      const valueKeeper = new ValueKeeper(this._options.protectedTags);
+      const protectedTagHandler = valueKeeper.keep;
+      keepsDates ||= valueKeeper.keepsDates();
       this.elementHandlers.unshift(protectedTagHandler);
       this.keepingHandlers.add(protectedTagHandler);
+    }
+
+    // The common offset keeps the age correct, but it could be calculated from dates that are kept
+    if (keepsDates) {
+      this.elementHandlers.push(new BirthDateAnonymizer(this.randomizer).anonymize);
     }
 
     await this.elementHandlers.push(new DateTimeAnonymizer(this.dateOffsetHours).anonymize);
   }
   async setOffset() {
-    const res = await this.randomizer.toInt("dateOffset");
-    const minimumOffsetHours: number = 62 * 24;
-    const maximumOffsetHours: number = 730 * 24;
-
-    this.dateOffsetHours = Number(
-      -(
-        (res % (BigInt(maximumOffsetHours) - BigInt(minimumOffsetHours))) +
-        BigInt(minimumOffsetHours)
-      ),
-    );
+    this.dateOffsetHours = await getDateOffsetHours(this.randomizer, "dateOffset");
   }
 
   async anonymize(dcmDict: data.DicomDict) {

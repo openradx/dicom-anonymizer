@@ -1,4 +1,5 @@
 import { data } from "dcmjs";
+import type Randomizer from "./randomizer";
 
 /**
  * Utility functions for DICOM tag handling
@@ -15,6 +16,24 @@ export function isPrivateTag(tag: string): boolean {
   // Private tags have odd group numbers
   const groupNumber = parseInt(tag.substring(0, 4), 16);
   return groupNumber % 2 === 1;
+}
+
+/**
+ * Derives the number of hours by which dates are shifted, between 62 and 730 days into the past.
+ *
+ * @param randomizer - Source of the offset
+ * @param name - Different names lead to different offsets
+ * @returns Negative number of hours
+ */
+export async function getDateOffsetHours(randomizer: Randomizer, name: string): Promise<number> {
+  const minimumOffsetHours = 62 * 24;
+  const maximumOffsetHours = 730 * 24;
+  const [offsetHours] = await randomizer.getIntsFromRanges(
+    name,
+    maximumOffsetHours - minimumOffsetHours,
+  );
+
+  return -(offsetHours + minimumOffsetHours);
 }
 
 /**
