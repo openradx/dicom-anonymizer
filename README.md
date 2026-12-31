@@ -1,4 +1,4 @@
-# DICOM Web Anonymizer
+# <img src="resources/logo.svg" width="40" alt=""> DICOM Web Anonymizer
 
 ## Overview
 
