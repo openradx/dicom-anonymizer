@@ -5,8 +5,9 @@ export default defineConfig({
     lib: {
       entry: "./src/anonymizer.ts",
       name: "Anonymizer",
-      formats: ["umd"],
-      fileName: () => "dicom-web-anonymizer.js",
+      // UMD for script tags, ES for imports
+      formats: ["umd", "es"],
+      fileName: (format) => `dicom-anonymizer.${format === "es" ? "mjs" : "js"}`,
     },
     sourcemap: true,
     rollupOptions: {

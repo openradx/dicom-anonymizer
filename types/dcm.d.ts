@@ -30,13 +30,13 @@ declare module "dcmjs" {
 
   // Add namespace as dcmjs exports some stuff inside a data object,
   // see https://github.com/dcmjs-org/dcmjs/blob/master/src/index.js
-  declare namespace data {
+  export namespace data {
     export class DicomDict {
       constructor(meta: object);
-      [key: string]: dataSet;
+      [key: string]: any;
       meta: dataSet;
       dict: dataSet;
-      upsertTag(tag: string, vr: string, values: string | object);
+      upsertTag(tag: string, vr: string, values: string | object): void;
       write(writeOptions?: object): ArrayBuffer;
     }
 
@@ -45,7 +45,7 @@ declare module "dcmjs" {
     }
 
     export class ValueRepresentation {
-      static addTagAccessors(tag);
+      static addTagAccessors(tag: object): any;
     }
 
     export class DicomMetaDictionary {
