@@ -12,6 +12,16 @@ DICOM Web Anonymizer is a TypeScript library designed to anonymize DICOM (Digita
 - Handles complex DICOM elements like sequences
 - Applicable in web-bowsers
 
+## Behavior
+
+The library follows [dicognito](https://github.com/blairconrad/dicognito). Free text such as `StudyDescription` or `ImageComments` and device data such as `DeviceSerialNumber` are not changed, and neither is text that is burned into the images. The pseudonyms differ from those of dicognito, even for the same seed.
+
+Some things are deliberately different:
+
+- Private tags are removed by default.
+- Elements that name the issuer of a patient, accession, admission or service episode ID are removed.
+- The name written to `DeidentificationMethod` and `IssuerOfPatientID` is `DICOM_ANONYMIZER`.
+
 ## Installation
 
 npm install dicom-web-anonymizer

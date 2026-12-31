@@ -4,6 +4,7 @@ import DateTimeAnonymizer from "./datetimeanonymizer";
 import FixedValueAnonymizer from "./fixedvalueanonymizer";
 import IDAnonymizer from "./idanonymizer";
 import InstitutionAnonymizer from "./institutionanonymizer";
+import { addMarkers } from "./markers";
 import PNAnonymizer from "./pnanonymizer";
 import PrivatTagAnonymizer from "./privatetaganonymizer";
 import Randomizer from "./randomizer";
@@ -86,13 +87,13 @@ export default class Anonymizer {
           "00380010", //"AdmissionID",
           "00101000", //"OtherPatientIDs",
           "00402017", //"FillerOrderNumberImagingServiceRequest",
-          //"FillerOrderNumberImagingServiceRequestRetired", Retired
-          //"FillerOrderNumberProcedure", Retired
+          "00402007", //"FillerOrderNumberImagingServiceRequestRetired", Retired
+          "00401007", //"FillerOrderNumberProcedure", Retired
           "00100020", //"PatientID",
           "00400253", //"PerformedProcedureStepID",
           "00402016", //"PlacerOrderNumberImagingServiceRequest",
-          //"PlacerOrderNumberImagingServiceRequestRetired",Retired
-          // "PlacerOrderNumberProcedure", Retired
+          "00402006", //"PlacerOrderNumberImagingServiceRequestRetired", Retired
+          "00401006", //"PlacerOrderNumberProcedure", Retired
           "00401001", //"RequestedProcedureID",
           "00400009", //"ScheduledProcedureStepID",
           "00380060", //"ServiceEpisodeID",
@@ -140,6 +141,7 @@ export default class Anonymizer {
     await this.initPromise;
     await this.walk(dcmDict.meta, this.elementHandlers);
     await this.walk(dcmDict.dict, this.elementHandlers);
+    addMarkers(dcmDict);
   }
 
   async walk(dataset: dataSet, handler: ElementHandler[]) {

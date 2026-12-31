@@ -27,12 +27,8 @@ class PNAnonymizer {
       patientSex = dataset["00100040"].Value[0]; //PatientSex
     }
 
-    if (dataset[dataTag].Value.length > 0) {
-      for (const name of dataset[dataTag].Value) {
-        await this.replaceName(name, patientSex);
-      }
-    } else {
-      dataset[dataTag].Value = [{ Alphabetic: await this.newPN("", patientSex) }];
+    for (const name of dataset[dataTag].Value) {
+      await this.replaceName(name, patientSex);
     }
 
     return true;
@@ -41,7 +37,10 @@ class PNAnonymizer {
   // A name can also be stored in ideographic and phonetic characters. Those components
   // identify the patient as well, so only a new alphabetic component is kept.
   private async replaceName(name: PersonName, patientSex: string) {
-    const originalName = name.Alphabetic || name.Ideographic || name.Phonetic || "";
+    const originalName = name.Alphabetic || name.Ideographic || name.Phonetic;
+    if (!originalName) {
+      return;
+    }
 
     name.Alphabetic = await this.newPN(originalName, patientSex);
     delete name.Ideographic;
