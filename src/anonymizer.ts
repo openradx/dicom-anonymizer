@@ -42,6 +42,8 @@ export default class Anonymizer {
   randomizer: Randomizer;
   addressAnonymizer: AddressAnonymizer;
   elementHandlers: ElementHandler[];
+  // Handlers that leave the element as it is when they handle it
+  private keepingHandlers = new Set<ElementHandler>();
   private _options: AnonymizerOptions;
   private initPromise: Promise<void>;
 
@@ -68,6 +70,12 @@ export default class Anonymizer {
         "00102154", //"PatientTelephoneNumbers",
         "00101100", //"ReferencedPatientPhotoSequence",
         "00102299", //"ResponsibleOrganization"
+        "00080051", //"IssuerOfAccessionNumberSequence",
+        "00100024", //"IssuerOfPatientIDQualifiersSequence",
+        "00380011", //"IssuerOfAdmissionID", Retired
+        "00380014", //"IssuerOfAdmissionIDSequence",
+        "00380061", //"IssuerOfServiceEpisodeID", Retired
+        "00380064", //"IssuerOfServiceEpisodeIDSequence",
       ]).anonymize,
       new UIAnonymizer(this.randomizer).anonymize,
       new PNAnonymizer(this.randomizer).anonymize,
@@ -75,6 +83,7 @@ export default class Anonymizer {
         this.randomizer,
         [
           "00080050", //"AccessionNumber",
+          "00380010", //"AdmissionID",
           "00101000", //"OtherPatientIDs",
           "00402017", //"FillerOrderNumberImagingServiceRequest",
           //"FillerOrderNumberImagingServiceRequestRetired", Retired
@@ -86,6 +95,7 @@ export default class Anonymizer {
           // "PlacerOrderNumberProcedure", Retired
           "00401001", //"RequestedProcedureID",
           "00400009", //"ScheduledProcedureStepID",
+          "00380060", //"ServiceEpisodeID",
           "00081010", //"StationName",
           "00200010", //"StudyID"
         ],
@@ -100,12 +110,15 @@ export default class Anonymizer {
 
     // Always add PrivateTagAnonymizer at the beginning to handle private tags first
     // If anonymizePrivateTags is true, it will delete them; if false, it will skip processing them
-    this.elementHandlers.unshift(
-      new PrivatTagAnonymizer(this._options.anonymizePrivateTags ?? true).anonymize,
-    );
+    const privateTagHandler = new PrivatTagAnonymizer(this._options.anonymizePrivateTags ?? true)
+      .anonymize;
+    this.elementHandlers.unshift(privateTagHandler);
+    this.keepingHandlers.add(privateTagHandler);
 
     if (this._options.protectedTags) {
-      this.elementHandlers.unshift(new ValueKeeper(this._options.protectedTags).keep);
+      const protectedTagHandler = new ValueKeeper(this._options.protectedTags).keep;
+      this.elementHandlers.unshift(protectedTagHandler);
+      this.keepingHandlers.add(protectedTagHandler);
     }
 
     await this.elementHandlers.push(new DateTimeAnonymizer(this.dateOffsetHours).anonymize);
@@ -155,6 +168,10 @@ export default class Anonymizer {
       const result = await callback(dataset, tag);
 
       if (result) {
+        // dcmjs keeps the value read from the file next to the new one
+        if (tag in dataset && !this.keepingHandlers.has(callback)) {
+          delete dataset[tag]._rawValue;
+        }
         return;
       }
     }

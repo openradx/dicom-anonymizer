@@ -2,6 +2,8 @@ declare module "dcmjs" {
   export interface dataSet {
     [tag: string]: {
       Value: any;
+      /** The value as read from the file, written back if Value was not changed */
+      _rawValue?: unknown;
       vr: string;
     };
   }
@@ -35,6 +37,7 @@ declare module "dcmjs" {
       meta: dataSet;
       dict: dataSet;
       upsertTag(tag: string, vr: string, values: string | object);
+      write(writeOptions?: object): ArrayBuffer;
     }
 
     export class DicomMessage {

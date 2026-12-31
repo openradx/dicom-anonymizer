@@ -2,6 +2,12 @@ import { dataSet } from "dcmjs";
 import { lists } from "./lists";
 import Randomizer from "./randomizer";
 
+interface PersonName {
+  Alphabetic?: string;
+  Ideographic?: string;
+  Phonetic?: string;
+}
+
 class PNAnonymizer {
   private randomizer: Randomizer;
   lists: lists;
@@ -21,23 +27,26 @@ class PNAnonymizer {
       patientSex = dataset["00100040"].Value[0]; //PatientSex
     }
 
-    if (dataset[dataTag].Value.length > 1) {
-      for (let i = 0; i < dataset[dataTag].Value.length; i++) {
-        dataset[dataTag].Value[i].Alphabetic = await this.newPN(
-          dataset[dataTag].Value[i].Alphabetic,
-          patientSex,
-        );
+    if (dataset[dataTag].Value.length > 0) {
+      for (const name of dataset[dataTag].Value) {
+        await this.replaceName(name, patientSex);
       }
-    } else if (dataset[dataTag].Value.length == 1) {
-      const originalName = dataset[dataTag].Value[0].Alphabetic;
-
-      dataset[dataTag].Value[0].Alphabetic = await this.newPN(originalName, patientSex);
     } else {
       dataset[dataTag].Value = [{ Alphabetic: await this.newPN("", patientSex) }];
     }
 
     return true;
   };
+
+  // A name can also be stored in ideographic and phonetic characters. Those components
+  // identify the patient as well, so only a new alphabetic component is kept.
+  private async replaceName(name: PersonName, patientSex: string) {
+    const originalName = name.Alphabetic || name.Ideographic || name.Phonetic || "";
+
+    name.Alphabetic = await this.newPN(originalName, patientSex);
+    delete name.Ideographic;
+    delete name.Phonetic;
+  }
 
   async newPN(originalValue: string, sex = "") {
     let firstNames: string[];

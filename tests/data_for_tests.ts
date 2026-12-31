@@ -307,22 +307,28 @@ function setInstanceAttributes(
   );
 }
 
+// The dcmjs dictionary is shared with the code under test, so never write the
+// unpunctuated tag back to it. Doing so would hide tags compared in the wrong format.
+export function lookupTag(tagName: string): { tag: string; vr: string } {
+  const { tag, vr } = data.DicomMetaDictionary.nameMap[tagName];
+  return { tag: data.DicomMetaDictionary.unpunctuateTag(tag), vr };
+}
+
 export function populateTag(
   dataset: data.DicomDict,
   tagName: string,
   ...values: string[] | object[]
 ): void {
-  const tagDict = data.DicomMetaDictionary.nameMap[tagName];
-  tagDict.tag = data.DicomMetaDictionary.unpunctuateTag(tagDict.tag);
+  const { tag, vr } = lookupTag(tagName);
 
-  if (tagDict.vr == "PN") {
+  if (vr == "PN") {
     const l = [];
     for (const v of values) {
       l.push({ Alphabetic: v });
     }
-    dataset.upsertTag(tagDict.tag, tagDict.vr, l);
+    dataset.upsertTag(tag, vr, l);
   } else {
-    dataset.upsertTag(tagDict.tag, tagDict.vr, values);
+    dataset.upsertTag(tag, vr, values);
   }
 }
 
@@ -331,14 +337,12 @@ function populateMetaTag(
   tagName: string,
   ...values: string[] | object[]
 ): void {
-  const tagDict = data.DicomMetaDictionary.nameMap[tagName];
+  const { tag, vr } = lookupTag(tagName);
 
-  tagDict.tag = data.DicomMetaDictionary.unpunctuateTag(tagDict.tag);
-
-  if (dataset.meta[tagDict.tag]) {
-    dataset.meta[tagDict.tag].Value = values;
+  if (dataset.meta[tag]) {
+    dataset.meta[tag].Value = values;
   } else {
-    dataset.meta[tagDict.tag] = data.ValueRepresentation.addTagAccessors({ vr: tagDict.vr });
-    dataset.meta[tagDict.tag].Value = values;
+    dataset.meta[tag] = data.ValueRepresentation.addTagAccessors({ vr });
+    dataset.meta[tag].Value = values;
   }
 }

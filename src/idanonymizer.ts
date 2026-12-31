@@ -16,7 +16,9 @@ class IDAnonymizer {
     this.randomizer = Randomizer;
     this.idPrefix = idPrefix;
     this.idSuffix = idSuffix;
-    this.issuerTag = data.DicomMetaDictionary.nameMap["IssuerOfPatientID"].tag;
+    this.issuerTag = data.DicomMetaDictionary.unpunctuateTag(
+      data.DicomMetaDictionary.nameMap["IssuerOfPatientID"].tag,
+    );
 
     this.alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     this.totalAffixesLength = this.idPrefix.length + this.idSuffix.length;
@@ -29,8 +31,8 @@ class IDAnonymizer {
     if (this.keywords.includes(dataTag)) {
       await this.replaceID(dataset, dataTag);
       return true;
-    } else if (dataTag == this.issuerTag && dataset[dataTag].Value[0] != "") {
-      dataset[dataTag].Value[0] = "DICOM_ANONYMIZER";
+    } else if (dataTag == this.issuerTag && dataset[dataTag].Value?.some(Boolean)) {
+      dataset[dataTag].Value = ["DICOM_ANONYMIZER"];
       return true;
     } else {
       return false;
