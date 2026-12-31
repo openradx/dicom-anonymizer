@@ -4,7 +4,7 @@ export function loadInstance(
   patientNumber = 1,
   studyNumber = 1,
   seriesNumber = 1,
-  instanceNumber = 1
+  instanceNumber = 1,
 ): data.DicomDict {
   const dataset = loadMinimalInstance();
   setPatientAttributes(dataset, patientNumber);
@@ -27,7 +27,7 @@ export function loadMinimalInstance(): data.DicomDict {
     ImplementationVersionName: "PYNETDICOM_153",
     SourceApplicationEntityTitle: "DicomBrowser",
   };
-  const metaTagDict = {};
+  const metaTagDict: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(meta)) {
     const placeholderDict = data.DicomMetaDictionary.nameMap[key];
     const metaTag = data.ValueRepresentation.addTagAccessors({ vr: placeholderDict.vr });
@@ -182,7 +182,7 @@ export function loadTestInstance(): data.DicomDict {
     dataset,
     "OtherPatientIDsSequence",
     otherPatientIDItem0.dict,
-    otherPatientIDItem1.dict
+    otherPatientIDItem1.dict,
   );
 
   const request_attributeItem = new data.DicomDict({});
@@ -222,35 +222,35 @@ function setPatientAttributes(dataset: data.DicomDict, patientNumber: number): v
 function setStudyAttributes(
   dataset: data.DicomDict,
   patientNumber: number,
-  studyNumber: number
+  studyNumber: number,
 ): void {
   populateTag(dataset, "StudyID", `FOR4MR${patientNumber}.${studyNumber}`);
   populateTag(dataset, "AccessionNumber", `ACC${dataset.dict["00200010"].Value[0]}`); //StudyID
   populateTag(
     dataset,
     "StudyDate",
-    new Date(2004, patientNumber, studyNumber).toISOString().substring(0, 10).replace(/-/g, "")
+    new Date(2004, patientNumber, studyNumber).toISOString().substring(0, 10).replace(/-/g, ""),
   );
   populateTag(dataset, "StudyTime", `0${patientNumber * 5 + studyNumber}0000`);
   populateTag(
     dataset,
     "StudyInstanceUID",
-    `1.3.6.1.4.1.5962.20040827145012.5458.${patientNumber}.${studyNumber}`
+    `1.3.6.1.4.1.5962.20040827145012.5458.${patientNumber}.${studyNumber}`,
   );
   populateTag(
     dataset,
     "NameOfPhysiciansReadingStudy",
-    `READING^FIRST^${dataset.dict["00200010"].Value[0]}`
+    `READING^FIRST^${dataset.dict["00200010"].Value[0]}`,
   ); //StudyID
   populateTag(
     dataset,
     "RequestingPhysician",
-    `REQUESTING1^FIRST^${dataset.dict["00200010"].Value[0]}`
+    `REQUESTING1^FIRST^${dataset.dict["00200010"].Value[0]}`,
   ); //StudyID
   populateTag(
     dataset,
     "ReferringPhysicianName",
-    `REFERRING1^FIRST^${dataset.dict["00200010"].Value[0]}`
+    `REFERRING1^FIRST^${dataset.dict["00200010"].Value[0]}`,
   ); //StudyID
 }
 
@@ -258,14 +258,14 @@ function setSeriesAttributes(
   dataset: data.DicomDict,
   patientNumber: number,
   studyNumber: number,
-  seriesNumber: number
+  seriesNumber: number,
 ): void {
   const seriesSuffix = `${patientNumber}-${studyNumber}-${seriesNumber}`;
   populateTag(dataset, "SeriesInstanceUID", `${dataset.dict["0020000D"].Value[0]}.${seriesNumber}`); //StudyInstanceUID
   populateTag(
     dataset,
     "FrameOfReferenceUID",
-    `${dataset.dict["0020000E"].Value[0]}.0.${seriesNumber}`
+    `${dataset.dict["0020000E"].Value[0]}.0.${seriesNumber}`,
   ); //SeriesInstanceUID
   populateTag(dataset, "PerformedProcedureStepID", `PERFSTEP${seriesSuffix}`);
   populateTag(dataset, "RequestedProcedureID", `REQSTEP${seriesSuffix}`);
@@ -293,7 +293,7 @@ function setInstanceAttributes(
   patientNumber: number,
   studyNumber: number,
   seriesNumber: number,
-  instanceNumber: number
+  instanceNumber: number,
 ): void {
   populateTag(dataset, "SOPInstanceUID", `${dataset.dict["0020000E"].Value[0]}.${instanceNumber}`); //SeriesInstanceUID
   populateMetaTag(dataset, "MediaStorageSOPInstanceUID", dataset.dict["00080018"].Value[0]); //SOPInstanceUID
@@ -303,7 +303,7 @@ function setInstanceAttributes(
   populateTag(
     dataset,
     "InstanceCreationTime",
-    creationTime.toTimeString().slice(0, 8).replace(/:/g, "")
+    creationTime.toTimeString().slice(0, 8).replace(/:/g, ""),
   );
 }
 

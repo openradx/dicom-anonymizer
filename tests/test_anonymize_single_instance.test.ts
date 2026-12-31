@@ -15,7 +15,7 @@ describe("patient", () => {
     dataset = loadTestInstance();
   });
 
-  it.sequential("should not alter nonidentifying UIs", async () => {
+  it("should not alter nonidentifying UIs", async () => {
     const elementPaths: (string | number)[][] = [
       ["meta", "00020002"], //"MediaStorageSOPClassUID"
       ["meta", "00020010"], // TransferSyntaxUID
@@ -30,7 +30,7 @@ describe("patient", () => {
         expected.push(dataset[elementPath[0]][elementPath[1]].Value[0]);
       } else {
         expected.push(
-          dataset[elementPath[0]][elementPath[1]].Value[elementPath[2]][elementPath[3]].Value[0]
+          dataset[elementPath[0]][elementPath[1]].Value[elementPath[2]][elementPath[3]].Value[0],
         );
       }
     }
@@ -43,7 +43,7 @@ describe("patient", () => {
         actual.push(dataset[elementPath[0]][elementPath[1]].Value[0]);
       } else {
         actual.push(
-          dataset[elementPath[0]][elementPath[1]].Value[elementPath[2]][elementPath[3]].Value[0]
+          dataset[elementPath[0]][elementPath[1]].Value[elementPath[2]][elementPath[3]].Value[0],
         );
       }
     }
@@ -53,7 +53,7 @@ describe("patient", () => {
     }
   });
 
-  it.sequential("should anonymize identifying UIs", async () => {
+  it("should anonymize identifying UIs", async () => {
     const elementPaths: (string | number)[][] = [
       ["dict", "00080018"], //SOPInstanceUID
       ["meta", "00020003"], //MediaStorageSOPInstanceUID
@@ -69,7 +69,7 @@ describe("patient", () => {
         before.push(dataset[elementPath[0]][elementPath[1]].Value[0]);
       } else {
         before.push(
-          dataset[elementPath[0]][elementPath[1]].Value[elementPath[2]][elementPath[3]].Value[0]
+          dataset[elementPath[0]][elementPath[1]].Value[elementPath[2]][elementPath[3]].Value[0],
         );
       }
     }
@@ -82,7 +82,7 @@ describe("patient", () => {
         actual.push(dataset[elementPath[0]][elementPath[1]].Value[0]);
       } else {
         actual.push(
-          dataset[elementPath[0]][elementPath[1]].Value[elementPath[2]][elementPath[3]].Value[0]
+          dataset[elementPath[0]][elementPath[1]].Value[elementPath[2]][elementPath[3]].Value[0],
         );
       }
     }
@@ -92,7 +92,7 @@ describe("patient", () => {
     }
   });
 
-  it.sequential("should anonymize IDs", async () => {
+  it("should anonymize IDs", async () => {
     const elementPaths: (string | number)[][] = [
       ["dict", "00080050"], //"AccessionNumber"
       ["dict", "00100021"], // IssuerOfPatientID
@@ -121,7 +121,7 @@ describe("patient", () => {
         before.push(dataset[elementPath[0]][elementPath[1]].Value[0][elementPath[2]].Value[0]);
       } else {
         before.push(
-          dataset[elementPath[0]][elementPath[1]].Value[elementPath[2]][elementPath[3]].Value[0]
+          dataset[elementPath[0]][elementPath[1]].Value[elementPath[2]][elementPath[3]].Value[0],
         );
       }
     }
@@ -136,7 +136,7 @@ describe("patient", () => {
         actual.push(dataset[elementPath[0]][elementPath[1]].Value[0][elementPath[2]].Value[0]);
       } else {
         actual.push(
-          dataset[elementPath[0]][elementPath[1]].Value[elementPath[2]][elementPath[3]].Value[0]
+          dataset[elementPath[0]][elementPath[1]].Value[elementPath[2]][elementPath[3]].Value[0],
         );
       }
     }
@@ -146,7 +146,7 @@ describe("patient", () => {
     }
   });
 
-  it.sequential("should anonymize single OtherPatientIDs to single ID", async () => {
+  it("should anonymize single OtherPatientIDs to single ID", async () => {
     dataset.dict["00101000"].Value = ["ID1"];
 
     await expect(anonymizer.anonymize(dataset)).resolves.not.toThrow();
@@ -154,7 +154,7 @@ describe("patient", () => {
     expect(dataset.dict["00101000"].Value[0]).not.toEqual("ID1");
   });
 
-  it.sequential("should anonymize multiple OtherPatientIDs to same number of IDs", async () => {
+  it("should anonymize multiple OtherPatientIDs to same number of IDs", async () => {
     const numberOfIDs = 5; // Replace with the desired number of IDs
     const originalIDs: string[] = [];
 
@@ -167,7 +167,7 @@ describe("patient", () => {
       originalIDs[0],
       originalIDs[1],
       originalIDs[2],
-      originalIDs[3]
+      originalIDs[3],
     );
 
     await expect(anonymizer.anonymize(dataset)).resolves.not.toThrow();
@@ -179,7 +179,7 @@ describe("patient", () => {
     }
   });
 
-  it.sequential("should anonymize issuer of patientID if not empty", async () => {
+  it("should anonymize issuer of patientID if not empty", async () => {
     dataset.dict["00100021"].Value[0] = "NOTEMPTY";
 
     await expect(anonymizer.anonymize(dataset)).resolves.not.toThrow();
@@ -189,7 +189,7 @@ describe("patient", () => {
     expect(actual).toEqual("DICOM_ANONYMIZER");
   });
 
-  it.sequential("should not add issuer of patientID if empty", async () => {
+  it("should not add issuer of patientID if empty", async () => {
     dataset.dict["00100021"].Value[0] = "";
 
     await expect(anonymizer.anonymize(dataset)).resolves.not.toThrow();
@@ -199,7 +199,7 @@ describe("patient", () => {
     expect(actual).toEqual("");
   });
 
-  it.sequential("should anonymize female patient name", async () => {
+  it("should anonymize female patient name", async () => {
     populateTag(dataset, "PatientSex", "F");
     populateTag(dataset, "PatientName", "LAST^FIRST^MIDDLE");
 
@@ -218,7 +218,7 @@ describe("patient", () => {
     expect(list.lastNames).toContain(lastName);
   });
 
-  it.sequential("should anonymize male patient name", async () => {
+  it("should anonymize male patient name", async () => {
     populateTag(dataset, "PatientSex", "M");
     populateTag(dataset, "PatientName", "LAST^FIRST^MIDDLE");
 
@@ -237,7 +237,7 @@ describe("patient", () => {
     expect(list.lastNames).toContain(lastName);
   });
 
-  it.sequential("should anonymize sex other patient name", async () => {
+  it("should anonymize sex other patient name", async () => {
     populateTag(dataset, "PatientSex", "O");
     populateTag(dataset, "PatientName", "LAST^FIRST^MIDDLE");
 
@@ -256,7 +256,7 @@ describe("patient", () => {
     expect(list.lastNames).toContain(lastName);
   });
 
-  it.sequential("should anonymize multiple PatientNames to same number of names", async () => {
+  it("should anonymize multiple PatientNames to same number of names", async () => {
     const numberOfNames = 5; // Replace with the desired number of IDs
     const originalNames: string[] = [];
 
@@ -270,7 +270,7 @@ describe("patient", () => {
       originalNames[1],
       originalNames[2],
       originalNames[3],
-      originalNames[4]
+      originalNames[4],
     );
 
     await expect(anonymizer.anonymize(dataset)).resolves.not.toThrow();
@@ -283,7 +283,7 @@ describe("patient", () => {
     }
   });
 
-  it.sequential("should anonymize non patient names", async () => {
+  it("should anonymize non patient names", async () => {
     const elementPaths: (string | number)[][] = [
       ["dict", "00080090"], // ReferringPhysicianName
       ["dict", "00081050"], // PerformingPhysicianName
@@ -312,7 +312,7 @@ describe("patient", () => {
     }
   });
 
-  it.sequential("should anonymize patient address", async () => {
+  it("should anonymize patient address", async () => {
     const originalAddress = dataset.dict["00101040"].Value[0]; //PatientAddress
     const originalRegion = dataset.dict["00102152"].Value[0]; //RegionOfResidence
     const originalCountry = dataset.dict["00102150"].Value[0]; //CountryOfResidence
@@ -327,7 +327,7 @@ describe("patient", () => {
     expect(originalCountry).not.toEqual(newCountry);
   });
 
-  it.sequential("should remove extra patient attributes", async () => {
+  it("should remove extra patient attributes", async () => {
     const elementPaths: string[] = [
       "00101081", //"BranchOfService",
       "00102180", //"Occupation",
@@ -348,7 +348,7 @@ describe("patient", () => {
     }
   });
 
-  it.sequential("should anonymize non patient names", async () => {
+  it("should anonymize non patient names", async () => {
     const originalInstitutionName = dataset.dict["00080080"].Value[0]; //InstitutionName
     const originalInstitutionAddress = dataset.dict["00080081"].Value[0]; //InstitutionAddress
     const originalInstitutionalDepartmentName = dataset.dict["00081040"].Value[0]; //InstitutionalDepartmentName
@@ -367,7 +367,7 @@ describe("patient", () => {
     expect(originalStationName).not.toEqual(newStationName);
   });
 
-  it.sequential("should anonymize requesiting service", async () => {
+  it("should anonymize requesiting service", async () => {
     dataset.dict["00321033"].Value[0] = "ANY_SERVICE";
     const original = dataset.dict["00321033"].Value[0]; //RequestingService
 
@@ -378,7 +378,7 @@ describe("patient", () => {
     expect(original).not.toEqual(actual);
   });
 
-  it.sequential("should anonymize current patient location", async () => {
+  it("should anonymize current patient location", async () => {
     dataset.dict["00380300"].Value[0] = "ANY_LOCATION";
     const original = dataset.dict["00380300"].Value[0]; //CurrentPatientLocation
 
@@ -389,7 +389,7 @@ describe("patient", () => {
     expect(original).not.toEqual(actual);
   });
 
-  it.sequential("should anonymize date and times when both are present", async () => {
+  it("should anonymize date and times when both are present", async () => {
     const elementPaths: string[] = [
       "AcquisitionDate",
       "ContentDate",
@@ -424,7 +424,7 @@ describe("patient", () => {
     }
   });
 
-  it.sequential("should anonymize date when there is no time", async () => {
+  it("should anonymize date when there is no time", async () => {
     const originalBirthDate = "19830213";
     populateTag(dataset, "PatientBirthDate", originalBirthDate);
 
@@ -436,7 +436,7 @@ describe("patient", () => {
     expect(Object.keys(dataset.dict)).not.toContain("PatientBirthTime");
   });
 
-  it.sequential("should anonymize date when there is time", async () => {
+  it("should anonymize date when there is time", async () => {
     const originalBirthDate = "19830213";
     const originalBirthTime = "123456";
     populateTag(dataset, "PatientBirthDate", originalBirthDate);
@@ -453,7 +453,7 @@ describe("patient", () => {
     expect(newTimeString.length).toEqual(originalBirthTime.length);
   });
 
-  it.sequential("should anonymize date when time has various lengths", async () => {
+  it("should anonymize date when time has various lengths", async () => {
     const elementPaths: string[] = [
       "",
       "07",
@@ -483,7 +483,7 @@ describe("patient", () => {
     }
   });
 
-  it.sequential("should anonymize multivalue date when there is no time", async () => {
+  it("should anonymize multivalue date when there is no time", async () => {
     const originalBirthDate = ["20010401", "20010402"];
 
     populateTag(dataset, "DateOfLastCalibration", "20010401", "20010402");
@@ -496,7 +496,7 @@ describe("patient", () => {
     expect(newDateString.length).toEqual(originalBirthDate.length);
   });
 
-  it.sequential("should anonymize multivalue date with time pair", async () => {
+  it("should anonymize multivalue date with time pair", async () => {
     const originalDate = ["20010401", "20010402"];
     const originalTime = ["120000", "135959"];
     const dataset = loadTestInstance();
@@ -515,7 +515,7 @@ describe("patient", () => {
     expect(newTimeString.length).toEqual(originalTime.length);
   });
 
-  it.sequential("should anonymize multivalue date and time pair same with same seed", async () => {
+  it("should anonymize multivalue date and time pair same with same seed", async () => {
     const dataset1 = loadTestInstance();
     const dataset2 = loadTestInstance();
     const originalDate = ["20010401", "20010402"];
@@ -543,7 +543,7 @@ describe("patient", () => {
     expect(newTime1).toEqual(newTime2);
   });
 
-  it.sequential("should anonymize datetime", async () => {
+  it("should anonymize datetime", async () => {
     const elementPaths: string[] = [
       "AcquisitionDateTime",
       "FrameReferenceDateTime",
@@ -571,7 +571,7 @@ describe("patient", () => {
     }
   });
 
-  it.sequential("should anonymize datetime with various lenghts", async () => {
+  it("should anonymize datetime with various lenghts", async () => {
     const elementPaths: string[] = [
       "1947",
       "194711",
@@ -595,7 +595,7 @@ describe("patient", () => {
     }
   });
 
-  it.sequential("should anonymize mulitvalue datetime", async () => {
+  it("should anonymize mulitvalue datetime", async () => {
     const originalDatetime: string[] = ["19741103121558", "19721004161558"];
 
     populateTag(dataset, "AcquisitionDateTime", "19741103121558", "19721004161558");
@@ -608,7 +608,7 @@ describe("patient", () => {
     expect(newDatetime.length).toEqual(originalDatetime.length);
   });
 
-  it.sequential("should anonymize PatientName also without sex", async () => {
+  it("should anonymize PatientName also without sex", async () => {
     delete dataset.dict["00100040"];
     const oldName = dataset.dict["00100010"].Value[0].Alphabetic;
 

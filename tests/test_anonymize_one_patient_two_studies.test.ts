@@ -17,7 +17,7 @@ describe("patient", () => {
     dataset2 = loadInstance(1, 2);
   });
 
-  it.sequential("should anonymize patient attributes the same", async () => {
+  it("should anonymize patient attributes the same", async () => {
     const elementPaths: string[][] = [
       // patient
       ["dict", "00100020"], // PatientID
@@ -49,7 +49,7 @@ describe("patient", () => {
     }
   });
 
-  it.sequential("should anonymize study, series and instance attributes differently", async () => {
+  it("should anonymize study, series and instance attributes differently", async () => {
     const elementPaths = [
       // study
       ["dict", "0020000D"], // StudyInstanceUID

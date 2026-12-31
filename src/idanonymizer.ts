@@ -21,7 +21,7 @@ class IDAnonymizer {
     this.alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     this.totalAffixesLength = this.idPrefix.length + this.idSuffix.length;
     this.indicesForRandomizer = new Array<number>(12 - this.totalAffixesLength).fill(
-      this.alphabet.length
+      this.alphabet.length,
     );
   }
 
@@ -53,7 +53,7 @@ class IDAnonymizer {
   newID = async (originalValue: string) => {
     const indexes = await this.randomizer.getIntsFromRanges(
       originalValue,
-      ...this.indicesForRandomizer
+      ...this.indicesForRandomizer,
     );
     const idRoot: string = indexes.map((i) => this.alphabet[i]).join("");
 

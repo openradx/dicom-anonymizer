@@ -16,7 +16,7 @@ class InstitutionAnonymizer {
     this.institutionName = data.DicomMetaDictionary.unpunctuateTag(this.institutionName);
     this.institutionAddress = data.DicomMetaDictionary.unpunctuateTag(this.institutionAddress);
     this.institutionalDepartmentName = data.DicomMetaDictionary.unpunctuateTag(
-      this.institutionalDepartmentName
+      this.institutionalDepartmentName,
     );
 
     this.valueFactories = {
@@ -27,9 +27,8 @@ class InstitutionAnonymizer {
   }
 
   anonymize = async (dataset: dataSet, dataTag: string): Promise<boolean> => {
-    const valueFactory: (originalValue: string) => Promise<string> = await this.valueFactories[
-      dataTag
-    ];
+    const valueFactory: (originalValue: string) => Promise<string> =
+      await this.valueFactories[dataTag];
     if (valueFactory == undefined) {
       return false;
     }
