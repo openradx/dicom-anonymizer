@@ -57,6 +57,7 @@ class DateTimeAnonymizer {
     if (result.tag != "") {
       try {
         dataset[result.tag].Value = newTimes;
+        delete dataset[result.tag]._rawValue;
       } catch {
         console.log("Time tag does not exist: " + result.tag);
       }
