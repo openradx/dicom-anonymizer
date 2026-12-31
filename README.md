@@ -1,8 +1,8 @@
-# <img src="resources/logo.svg" width="40" align="texttop" alt=""> DICOM Web Anonymizer
+# <img src="resources/logo.svg" width="40" align="texttop" alt=""> DICOM Anonymizer
 
 ## Overview
 
-DICOM Web Anonymizer is a TypeScript library designed to anonymize DICOM (Digital Imaging and Communications in Medicine) datasets. It provides a robust solution for removing or modifying sensitive patient information while preserving the integrity of medical imaging data.
+DICOM Anonymizer is a TypeScript library designed to anonymize DICOM (Digital Imaging and Communications in Medicine) datasets. It provides a robust solution for removing or modifying sensitive patient information while preserving the integrity of medical imaging data.
 
 ## Features
 
@@ -10,7 +10,7 @@ DICOM Web Anonymizer is a TypeScript library designed to anonymize DICOM (Digita
 - Customizable anonymization rules
 - Preserves DICOM data structure and integrity
 - Handles complex DICOM elements like sequences
-- Applicable in web-bowsers
+- Applicable in web browsers
 
 ## Behavior
 
@@ -24,26 +24,35 @@ Some things are deliberately different:
 
 ## Installation
 
-npm install dicom-web-anonymizer
+```bash
+npm install @openradx/dicom-anonymizer
+```
+
+Up to version 0.3.0 the package was called `dicom-web-anonymizer`.
 
 ## Usage
 
-Here's a basic example of how to use the DICOM Web Anonymizer:
+```js
+import Anonymizer from "@openradx/dicom-anonymizer";
+import { data } from "dcmjs";
 
-`import Anonymizer from 'dicom-web-anonymizer';`\
-`import { data } from 'dcmjs';`
+const anonymizer = new Anonymizer();
 
-// Create an instance of the Anonymizer \
-`const anonymizer = new Anonymizer();`
+// Read a DICOM file, for example from a file input
+const dataset = data.DicomMessage.readFile(await file.arrayBuffer());
 
-// Load your DICOM dataset\
-`const dataset = data.DicomDict.fromDicomJson(/_ your DICOM JSON data _/);`
+await anonymizer.anonymize(dataset);
 
-// Anonymize the dataset\
-`await anonymizer.anonymize(dataset);` \
+// The anonymized file as an ArrayBuffer
+const anonymized = dataset.write();
+```
 
-// Your dataset is now anonymized \
-`console.log(dataset);`
+Without a bundler, load the UMD builds with script tags. They provide the globals `dcmjs` and `Anonymizer`.
+
+```html
+<script src="node_modules/dcmjs/dist/dcmjs.js"></script>
+<script src="node_modules/@openradx/dicom-anonymizer/dist/dicom-anonymizer.js"></script>
+```
 
 ## API Reference
 
@@ -69,6 +78,13 @@ Configuration options for the Anonymizer.
 - `idPrefix?: string`: Prefix for anonymized IDs
 - `idSuffix?: string`: Suffix for anonymized IDs
 - `seed?: string`: Seed for the random number generator
+
+## Release
+
+1. Set the new version with `npm version <version> --no-git-tag-version` and merge it into `main`.
+2. Create a GitHub release with the version as its tag, for example `0.4.0`. The [publish workflow](.github/workflows/publish.yml) then tests the package and publishes it to npm.
+
+The workflow is registered as a [trusted publisher](https://docs.npmjs.com/trusted-publishers) in the settings of the npm package, with the environment `npm` and permission to run `npm publish`.
 
 ## License
 
