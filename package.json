@@ -4,6 +4,10 @@
   "description": "A DICOM web pseudonymization library in JavaScript.",
   "type": "module",
   "types": "./types/dcm.d.ts",
+  "files": [
+    "dist",
+    "types"
+  ],
   "engines": {
     "node": ">=22.13.0"
   },
