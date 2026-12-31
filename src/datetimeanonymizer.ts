@@ -74,7 +74,8 @@ class DateTimeAnonymizer {
     const newDateTimes: string[] = [];
 
     for (const dateTimeValue of dateTimes) {
-      const newDateTimeString = dateTimeValue && this.shiftDateTime(dateTimeValue);
+      // In a file, values with an odd length end with a space, which would hide the UTC offset
+      const newDateTimeString = dateTimeValue && this.shiftDateTime(dateTimeValue.trim());
       newDateTimes.push(newDateTimeString);
     }
     dataset[dataTag].Value = newDateTimes;
