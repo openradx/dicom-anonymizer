@@ -6,23 +6,31 @@ DICOM Anonymizer is a TypeScript library designed to anonymize DICOM (Digital Im
 
 ## Features
 
-- Anonymizes various DICOM elements including patient identifiers, names, dates, and addresses according to the [DICOM Standard](https://dicom.nema.org/medical/dicom/current/output/chtml/part15/chapter_E.html)
+- Anonymizes various DICOM elements including patient identifiers, names, dates, and addresses in the same way as [dicognito](#reference-dicognito)
 - Customizable anonymization rules
 - Preserves DICOM data structure and integrity
 - Handles complex DICOM elements like sequences
 - Applicable in web browsers
 
-## Behavior
+## Reference: dicognito
 
-The library follows [dicognito](https://github.com/blairconrad/dicognito). Free text such as `StudyDescription` or `ImageComments` and device data such as `DeviceSerialNumber` are not changed, and neither is text that is burned into the images. The pseudonyms differ from those of dicognito, even for the same seed.
+[dicognito](https://github.com/blairconrad/dicognito) is the reference for this library: it handles the same elements in the same way as dicognito 0.19.1. So data can be pseudonymized by the same rules in Python and in JavaScript. Rules that dicognito does not have belong in the application, which can add them with [`addElementHandler`](#methods).
 
-Some things are deliberately different:
+These things are deliberately different:
 
-- Private tags are removed by default.
-- Elements that name the issuer of a patient, accession, admission or service episode ID are removed.
-- `PatientBirthDateInAlternativeCalendar` and `PatientDeathDateInAlternativeCalendar` are removed.
-- If original dates are kept, because `protectedTags` contains a date or a private tag or because private tags are kept, `PatientBirthDate` is shifted by an offset of its own. Otherwise the original birth date could be calculated from the kept dates. An age calculated from the birth date is then up to 2 years off. In all other cases, all dates are shifted by the same offset.
+- Private tags are removed by default, and `AdmissionID` and `ServiceEpisodeID` are replaced. Both are planned for dicognito 1.0.
+- The pseudonyms differ from those of dicognito, even for the same seed.
 - The name written to `DeidentificationMethod` and `IssuerOfPatientID` is `DICOM_ANONYMIZER`.
+
+## Limits
+
+Like dicognito, this library does not implement the confidentiality profile of the DICOM standard. Patient data can remain in these places:
+
+- Text that is burned into the images.
+- Free text such as `StudyDescription`, `ImageComments` or the content of structured reports.
+- Other elements that are not changed, such as `PatientAge`, `DeviceSerialNumber` or `IssuerOfAdmissionID`.
+
+All dates are shifted by the same offset. If `protectedTags` keeps a date, the offset can often be calculated from another date of the same day, and with it the original birth date. In this case, add a handler that removes `PatientBirthDate` or shifts it by an offset of its own.
 
 ## Installation
 
@@ -70,6 +78,24 @@ The main class for anonymizing DICOM datasets.
 
 - `anonymize(dcmDict: data.DicomDict): Promise<void>`
   Anonymizes the given DICOM dataset.
+- `addElementHandler(handler: (dataset, tag) => boolean | Promise<boolean>): void`
+  Adds a rule of your own, like `add_element_handler` in dicognito. The handler is called for every element, also in sequence items, before the protected tags and the built-in rules. It returns `true` if no other rule should see the element. The handler added last is called first.
+
+```js
+// Remove PatientAge
+anonymizer.addElementHandler((dataset, tag) => {
+  if (tag !== "00101010") {
+    return false;
+  }
+  delete dataset[tag];
+  return true;
+});
+```
+
+#### Properties
+
+- `randomizer`
+  Derives numbers from the seed and a value, for pseudonyms in your own handlers: `await anonymizer.randomizer.toInt(value)` returns a `bigint`, and `await anonymizer.randomizer.getIntsFromRanges(value, 26, 10)` returns one number below each given limit.
 
 ### `Configuration`
 

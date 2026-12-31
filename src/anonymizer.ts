@@ -3,7 +3,6 @@
 /// <reference path="../types/dcm.d.ts" preserve="true" />
 import { data, dataSet } from "dcmjs";
 import AddressAnonymizer from "./addressanonymizer";
-import BirthDateAnonymizer from "./birthdateanonymizer";
 import DateTimeAnonymizer from "./datetimeanonymizer";
 import FixedValueAnonymizer from "./fixedvalueanonymizer";
 import IDAnonymizer from "./idanonymizer";
@@ -14,10 +13,13 @@ import PrivatTagAnonymizer from "./privatetaganonymizer";
 import Randomizer from "./randomizer";
 import UIAnonymizer from "./uianonymizer";
 import UnwantedElementStripper from "./unwantedelements";
-import { getDateOffsetHours } from "./utils";
 import ValueKeeper from "./valuekeeper";
 
-type ElementHandler = (dataset: dataSet, tag: string) => boolean | Promise<boolean>;
+/**
+ * Anonymizes the element with the given tag, for example "00100010", by changing the dataset.
+ * Returns true if no other handler should see the element.
+ */
+export type ElementHandler = (dataset: dataSet, tag: string) => boolean | Promise<boolean>;
 
 interface AnonymizerOptions {
   protectedTags?: string[];
@@ -45,9 +47,11 @@ export default class Anonymizer {
   */
 
   private dateOffsetHours = 0;
-  private randomizer: Randomizer;
+  /** The source of all pseudonyms, for use in custom element handlers */
+  readonly randomizer: Randomizer;
   private addressAnonymizer: AddressAnonymizer;
   private elementHandlers: ElementHandler[];
+  private customHandlers: ElementHandler[] = [];
   // Handlers that leave the element as it is when they handle it
   private keepingHandlers = new Set<ElementHandler>();
   private _options: AnonymizerOptions;
@@ -71,19 +75,11 @@ export default class Anonymizer {
         "00101090", //"MedicalRecordLocator",
         "00101080", //"MilitaryRank",
         "00100050", //"PatientInsurancePlanCodeSequence",
-        "00100033", //"PatientBirthDateInAlternativeCalendar",
-        "00100034", //"PatientDeathDateInAlternativeCalendar",
         "001021F0", //"PatientReligiousPreference",
         "00102155", //"PatientTelecomInformation",
         "00102154", //"PatientTelephoneNumbers",
         "00101100", //"ReferencedPatientPhotoSequence",
         "00102299", //"ResponsibleOrganization"
-        "00080051", //"IssuerOfAccessionNumberSequence",
-        "00100024", //"IssuerOfPatientIDQualifiersSequence",
-        "00380011", //"IssuerOfAdmissionID", Retired
-        "00380014", //"IssuerOfAdmissionIDSequence",
-        "00380061", //"IssuerOfServiceEpisodeID", Retired
-        "00380064", //"IssuerOfServiceEpisodeIDSequence",
       ]).anonymize,
       new UIAnonymizer(this.randomizer).anonymize,
       new PNAnonymizer(this.randomizer).anonymize,
@@ -118,36 +114,45 @@ export default class Anonymizer {
 
     // Always add PrivateTagAnonymizer at the beginning to handle private tags first
     // If anonymizePrivateTags is true, it will delete them; if false, it will skip processing them
-    const removePrivateTags = this._options.anonymizePrivateTags ?? true;
-    const privateTagHandler = new PrivatTagAnonymizer(removePrivateTags).anonymize;
+    const privateTagHandler = new PrivatTagAnonymizer(this._options.anonymizePrivateTags ?? true)
+      .anonymize;
     this.elementHandlers.unshift(privateTagHandler);
     this.keepingHandlers.add(privateTagHandler);
 
-    let keepsDates = !removePrivateTags;
-
     if (this._options.protectedTags) {
-      const valueKeeper = new ValueKeeper(this._options.protectedTags);
-      const protectedTagHandler = valueKeeper.keep;
-      keepsDates ||= valueKeeper.keepsDates();
+      const protectedTagHandler = new ValueKeeper(this._options.protectedTags).keep;
       this.elementHandlers.unshift(protectedTagHandler);
       this.keepingHandlers.add(protectedTagHandler);
-    }
-
-    // The common offset keeps the age correct, but it could be calculated from dates that are kept
-    if (keepsDates) {
-      this.elementHandlers.push(new BirthDateAnonymizer(this.randomizer).anonymize);
     }
 
     await this.elementHandlers.push(new DateTimeAnonymizer(this.dateOffsetHours).anonymize);
   }
   async setOffset() {
-    this.dateOffsetHours = await getDateOffsetHours(this.randomizer, "dateOffset");
+    const res = await this.randomizer.toInt("dateOffset");
+    const minimumOffsetHours: number = 62 * 24;
+    const maximumOffsetHours: number = 730 * 24;
+
+    this.dateOffsetHours = Number(
+      -(
+        (res % (BigInt(maximumOffsetHours) - BigInt(minimumOffsetHours))) +
+        BigInt(minimumOffsetHours)
+      ),
+    );
+  }
+
+  /**
+   * Adds a handler that is called for every element, also in sequence items, before the handlers
+   * added earlier, the protected tags and the built-in handlers.
+   */
+  addElementHandler(handler: ElementHandler) {
+    this.customHandlers.unshift(handler);
   }
 
   async anonymize(dcmDict: data.DicomDict) {
     await this.initPromise;
-    await this.walk(dcmDict.meta, this.elementHandlers);
-    await this.walk(dcmDict.dict, this.elementHandlers);
+    const handlers = [...this.customHandlers, ...this.elementHandlers];
+    await this.walk(dcmDict.meta, handlers);
+    await this.walk(dcmDict.dict, handlers);
     addMarkers(dcmDict);
   }
 
@@ -155,11 +160,15 @@ export default class Anonymizer {
     const tagList = Object.keys(dataset);
 
     for (const tag of tagList) {
-      const element = dataset[tag];
+      // A handler can remove another element than its own
+      if (!(tag in dataset)) {
+        continue;
+      }
       await this.anonymizeElement(dataset, tag, handler);
 
       // If the element is a sequence, recursively walk through its items
-      if (tag in dataset && element.vr == "SQ") {
+      const element = dataset[tag];
+      if (element?.vr == "SQ") {
         for (const item of element.Value) {
           await this.walk(item, handler);
         }

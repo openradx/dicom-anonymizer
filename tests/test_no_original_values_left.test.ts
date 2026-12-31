@@ -3,15 +3,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import Anonymizer from "../src/anonymizer";
 import { loadMinimalInstance, lookupTag, populateTag } from "./data_for_tests";
 
-const ISSUER_FIELDS = [
-  "IssuerOfAccessionNumberSequence",
-  "IssuerOfPatientIDQualifiersSequence",
-  "RETIRED_IssuerOfAdmissionID",
-  "IssuerOfAdmissionIDSequence",
-  "RETIRED_IssuerOfServiceEpisodeID",
-  "IssuerOfServiceEpisodeIDSequence",
-];
-
 // Elements that were read from a file also carry the original value in _rawValue
 function readFromFile(dataset: data.DicomDict): data.DicomDict {
   return data.DicomMessage.readFile(dataset.write());
@@ -32,36 +23,6 @@ describe("original values", () => {
 
     for (const name of ["AdmissionID", "ServiceEpisodeID"]) {
       expect(dataset.dict[lookupTag(name).tag].Value[0], name).toMatch(/^[A-Z0-9]{12}$/);
-    }
-  });
-
-  function populateIssuers() {
-    const item = new data.DicomDict({});
-    populateTag(item, "UniversalEntityID", "HOSPITAL");
-    for (const name of ISSUER_FIELDS) {
-      populateTag(dataset, name, ...(name.endsWith("Sequence") ? [item.dict] : ["HOSPITAL"]));
-    }
-  }
-
-  it("should remove the issuers of IDs", async () => {
-    populateIssuers();
-
-    await new Anonymizer().anonymize(dataset);
-
-    for (const name of ISSUER_FIELDS) {
-      expect(dataset.dict, name).not.toHaveProperty(lookupTag(name).tag);
-    }
-  });
-
-  it("should keep protected issuers of IDs", async () => {
-    populateIssuers();
-
-    await new Anonymizer({
-      protectedTags: ISSUER_FIELDS.map((name) => lookupTag(name).tag),
-    }).anonymize(dataset);
-
-    for (const name of ISSUER_FIELDS) {
-      expect(dataset.dict, name).toHaveProperty(lookupTag(name).tag);
     }
   });
 
