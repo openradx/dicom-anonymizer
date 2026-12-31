@@ -35,7 +35,7 @@ class AddressAnonymizer {
 
     if (dataset[dataTag].Value.length > 1) {
       dataset[dataTag].Value = await Promise.all(
-        dataset[dataTag].Value.map((value: string) => valueFactory(value))
+        dataset[dataTag].Value.map((value: string) => valueFactory(value)),
       );
       return true;
     } else {
@@ -56,7 +56,7 @@ class AddressAnonymizer {
   getStreetNumber = async (originalValue: string): Promise<string> => {
     const [streetNumberIndex]: number[] = await this.randomizer.getIntsFromRanges(
       originalValue,
-      1000
+      1000,
     );
     const streetNumber: number = streetNumberIndex + 1;
 
@@ -66,7 +66,7 @@ class AddressAnonymizer {
   getStreetAddress = async (originalValue: string): Promise<string> => {
     const [streetIndex]: number[] = await this.randomizer.getIntsFromRanges(
       originalValue,
-      this.lists.streets.length
+      this.lists.streets.length,
     );
 
     return `${this.lists.streets[streetIndex]}`;
@@ -75,7 +75,7 @@ class AddressAnonymizer {
   getRegion = async (originalValue: string): Promise<string> => {
     const [cityIndex]: number[] = await this.randomizer.getIntsFromRanges(
       originalValue,
-      this.lists.cities.length
+      this.lists.cities.length,
     );
 
     return `${this.lists.cities[cityIndex]}`;
@@ -84,7 +84,7 @@ class AddressAnonymizer {
   getCountry = async (originalValue: string): Promise<string> => {
     const [countryIndex]: number[] = await this.randomizer.getIntsFromRanges(
       originalValue,
-      this.lists.countries.length
+      this.lists.countries.length,
     );
 
     return `${this.lists.countries[countryIndex]}`;

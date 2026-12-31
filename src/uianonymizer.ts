@@ -17,7 +17,7 @@ class UIAnonymizer {
 
     const tag = data.DicomMetaDictionary.punctuateTag(dataTag);
     const tagName = getTagName(tag);
-    
+
     if (
       dataset[dataTag].vr != "UI" ||
       dataset[dataTag].Value[0] == undefined ||

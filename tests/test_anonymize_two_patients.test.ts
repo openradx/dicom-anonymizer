@@ -14,7 +14,7 @@ describe("patient", () => {
     dataset2 = loadInstance(2);
     anonymizer = new Anonymizer();
   });
-  it.sequential("should anonymize all attributes differently", async () => {
+  it("should anonymize all attributes differently", async () => {
     const elementPaths: string[][] = [
       // patient
       ["dict", "00100020"], // PatientID
@@ -76,18 +76,15 @@ describe("patient", () => {
     }
   });
 
-  it.sequential(
-    "should anonymize same patient with different formatted name the same way",
-    async () => {
-      dataset1.dict["00100010"].Value[0].Alphabetic = "LAST^FIRST^MIDDLE";
-      dataset2.dict["00100010"].Value[0].Alphabetic = "LAST^FIRST^MIDDLE^";
+  it("should anonymize same patient with different formatted name the same way", async () => {
+    dataset1.dict["00100010"].Value[0].Alphabetic = "LAST^FIRST^MIDDLE";
+    dataset2.dict["00100010"].Value[0].Alphabetic = "LAST^FIRST^MIDDLE^";
 
-      await expect(anonymizer.anonymize(dataset1)).resolves.not.toThrow();
-      await expect(anonymizer.anonymize(dataset2)).resolves.not.toThrow();
+    await expect(anonymizer.anonymize(dataset1)).resolves.not.toThrow();
+    await expect(anonymizer.anonymize(dataset2)).resolves.not.toThrow();
 
-      const value1 = dataset1.dict["00100010"].Value[0].Alphabetic;
-      const value2 = dataset2.dict["00100010"].Value[0].Alphabetic;
-      expect(value1).toEqual(value2);
-    }
-  );
+    const value1 = dataset1.dict["00100010"].Value[0].Alphabetic;
+    const value2 = dataset2.dict["00100010"].Value[0].Alphabetic;
+    expect(value1).toEqual(value2);
+  });
 });

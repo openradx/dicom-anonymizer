@@ -39,7 +39,6 @@ class Randomizer {
     return result;
   }
   public async getIntsFromRanges(originalValue: string, ...suprema: number[]): Promise<number[]> {
-    let result: bigint | number[] = [];
     let bigNumber = await this.toInt(originalValue);
     const arr: number[] = [];
     for (const x of suprema) {
@@ -47,8 +46,7 @@ class Randomizer {
       arr.push(Number(bigNumber % s));
       bigNumber = bigNumber / s;
     }
-    result = arr;
-    return result;
+    return arr;
   }
 }
 

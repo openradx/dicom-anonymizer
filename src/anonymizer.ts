@@ -90,7 +90,7 @@ export default class Anonymizer {
           "00200010", //"StudyID"
         ],
         this._options.idPrefix,
-        this._options.idSuffix
+        this._options.idSuffix,
       ).anonymize,
       this.addressAnonymizer.anonymize,
       new InstitutionAnonymizer(this.addressAnonymizer).anonymize,
@@ -100,7 +100,9 @@ export default class Anonymizer {
 
     // Always add PrivateTagAnonymizer at the beginning to handle private tags first
     // If anonymizePrivateTags is true, it will delete them; if false, it will skip processing them
-    this.elementHandlers.unshift(new PrivatTagAnonymizer(this._options.anonymizePrivateTags ?? true).anonymize);
+    this.elementHandlers.unshift(
+      new PrivatTagAnonymizer(this._options.anonymizePrivateTags ?? true).anonymize,
+    );
 
     if (this._options.protectedTags) {
       this.elementHandlers.unshift(new ValueKeeper(this._options.protectedTags).keep);
@@ -117,7 +119,7 @@ export default class Anonymizer {
       -(
         (res % (BigInt(maximumOffsetHours) - BigInt(minimumOffsetHours))) +
         BigInt(minimumOffsetHours)
-      )
+      ),
     );
   }
 

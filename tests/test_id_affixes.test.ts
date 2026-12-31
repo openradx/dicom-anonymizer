@@ -1,5 +1,5 @@
 import { data } from "dcmjs";
-import { beforeEach, describe, expect, it, test } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 // Import your data_for_tests module
 import Anonymizer from "../src/anonymizer";
 // Replace with your testing library imports
@@ -18,13 +18,13 @@ const elementPaths: string[][] = [
 ];
 
 describe("patient", async () => {
-  let dataset: data.DicomDIct;
+  let dataset: data.DicomDict;
 
   beforeEach(() => {
     dataset = loadInstance();
   });
 
-  it.sequential("should prepend idPrefix to IDs", async () => {
+  it("should prepend idPrefix to IDs", async () => {
     const anonymizer = new Anonymizer({ anonymizePrivateTags: true, idPrefix: "A1" });
     await expect(anonymizer.anonymize(dataset)).resolves.not.toThrow();
     for (const elementPath of elementPaths) {
@@ -39,7 +39,7 @@ describe("patient", async () => {
       }
     }
   });
-  it.sequential("should prepend idPrefix to each OtherPatientIDs", async () => {
+  it("should prepend idPrefix to each OtherPatientIDs", async () => {
     dataset.dict["00101000"].Value = ["ID1", "ID2"];
     const anonymizer = new Anonymizer({ anonymizePrivateTags: true, idPrefix: "B2" });
     await expect(anonymizer.anonymize(dataset)).resolves.not.toThrow();
@@ -50,7 +50,7 @@ describe("patient", async () => {
     const secondStartsWithB2 = value1.startsWith("B2");
     expect(secondStartsWithB2).toEqual(true);
   });
-  it.sequential("should append idSuffix to IDs", async () => {
+  it("should append idSuffix to IDs", async () => {
     const anonymizer = new Anonymizer({ anonymizePrivateTags: true, idSuffix: "1A" });
     await expect(anonymizer.anonymize(dataset)).resolves.not.toThrow();
     for (const elementPath of elementPaths) {
@@ -65,7 +65,7 @@ describe("patient", async () => {
       }
     }
   });
-  it.sequential("should append idSuffix to each OtherPatientIDs", async () => {
+  it("should append idSuffix to each OtherPatientIDs", async () => {
     dataset.dict["00101000"].Value = ["ID1", "ID2"];
     const anonymizer = new Anonymizer({ anonymizePrivateTags: true, idSuffix: "2B" });
     await expect(anonymizer.anonymize(dataset)).resolves.not.toThrow();
@@ -76,7 +76,7 @@ describe("patient", async () => {
     const secondStartsWithA1 = value1.endsWith("2B");
     expect(secondStartsWithA1).toEqual(true);
   });
-  it.sequential("should append and prepend idPrefix and idSuffix to ID", async () => {
+  it("should append and prepend idPrefix and idSuffix to ID", async () => {
     const anonymizer = new Anonymizer({
       anonymizePrivateTags: true,
       idPrefix: "C3",

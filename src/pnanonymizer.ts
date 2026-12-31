@@ -25,7 +25,7 @@ class PNAnonymizer {
       for (let i = 0; i < dataset[dataTag].Value.length; i++) {
         dataset[dataTag].Value[i].Alphabetic = await this.newPN(
           dataset[dataTag].Value[i].Alphabetic,
-          patientSex
+          patientSex,
         );
       }
     } else if (dataset[dataTag].Value.length == 1) {
@@ -57,7 +57,7 @@ class PNAnonymizer {
       originalValue,
       this.lists.lastNames.length,
       firstNames.length,
-      this.lists.allFirstNames.length
+      this.lists.allFirstNames.length,
     );
 
     return `${lastNames[indices[0]]}^${firstNames[indices[1]]}^${

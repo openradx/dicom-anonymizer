@@ -41,7 +41,7 @@ declare module "dcmjs" {
       static readFile(buffer: ArrayBufferLike): DicomDict;
     }
 
-    export class ValueRepresentation{
+    export class ValueRepresentation {
       static addTagAccessors(tag);
     }
 

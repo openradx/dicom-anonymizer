@@ -14,7 +14,7 @@ describe("patient", () => {
     anonymizer = new Anonymizer();
   });
 
-  it.sequential("should anonymize patient and study attributes the same", async () => {
+  it("should anonymize patient and study attributes the same", async () => {
     const elementPaths: string[][] = [
       // patient
       ["dict", "00100020"], // PatientID
@@ -39,11 +39,9 @@ describe("patient", () => {
       ["dict", "00080030"], // StudyTime
     ];
 
-    
     await expect(anonymizer.anonymize(dataset1)).resolves.not.toThrow();
     await expect(anonymizer.anonymize(dataset2)).resolves.not.toThrow();
 
-    
     for (const elementPath of elementPaths) {
       if (elementPath.length == 2) {
         const value1 = dataset1[elementPath[0]][elementPath[1]].Value[0];
@@ -59,7 +57,7 @@ describe("patient", () => {
     }
   });
 
-  it.sequential("should anonymize series and instance attributes differently", async () => {
+  it("should anonymize series and instance attributes differently", async () => {
     const elementPaths = [
       // series
       ["dict", "0020000E"], // SeriesInstanceUID
@@ -81,11 +79,9 @@ describe("patient", () => {
       ["dict", "00080013"], //InstanceCreationTime
     ];
 
-    
     await expect(anonymizer.anonymize(dataset1)).resolves.not.toThrow();
     await expect(anonymizer.anonymize(dataset2)).resolves.not.toThrow();
 
-    
     for (const elementPath of elementPaths) {
       if (elementPath.length == 2) {
         const value1 = dataset1[elementPath[0]][elementPath[1]].Value[0];
