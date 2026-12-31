@@ -156,11 +156,8 @@ export default class Anonymizer {
 
       // If the element is a sequence, recursively walk through its items
       if (tag in dataset && element.vr == "SQ") {
-        for (let i = 0; i < element.Value.length; i++) {
-          const sequence = element.Value;
-          for (const item of sequence) {
-            await this.walk(item, handler);
-          }
+        for (const item of element.Value) {
+          await this.walk(item, handler);
         }
       }
     }
