@@ -10,9 +10,7 @@ class DateTimeAnonymizer {
   private offset: number;
 
   constructor(dateOffsetHours: number) {
-    // if we keep 60 * 60 * 1000 here, we get a problem where Datetimes are created.
-    // This way Datetimes dont get shifted by only full days
-    this.offset = dateOffsetHours * 60 * 59 * 1000;
+    this.offset = dateOffsetHours * 60 * 60 * 1000;
   }
 
   anonymize = async (dataset: dataSet, dataTag: string): Promise<boolean> => {
@@ -47,14 +45,21 @@ class DateTimeAnonymizer {
     const newTimes: string[] = [];
 
     for (const [date, time] of this.zipLongest("", dates, times)) {
-      const newDateTime = this.shiftDateTime(date + time);
+      if (!date) {
+        newDates.push(date);
+        newTimes.push(time);
+        continue;
+      }
+
+      // The predecessor of DICOM used the formats YYYY.MM.DD and HH:MM:SS.frac
+      const newDateTime = this.shiftDateTime(date.replaceAll(".", "") + time.replaceAll(":", ""));
 
       newDates.push(newDateTime.slice(0, 8));
       newTimes.push(newDateTime.slice(8));
     }
 
     dataset[dataTag].Value = newDates;
-    if (result.tag != "") {
+    if (times.length > 0) {
       try {
         dataset[result.tag].Value = newTimes;
         delete dataset[result.tag]._rawValue;
@@ -69,55 +74,43 @@ class DateTimeAnonymizer {
     const newDateTimes: string[] = [];
 
     for (const dateTimeValue of dateTimes) {
-      const newDateTimeString = this.shiftDateTime(dateTimeValue);
+      const newDateTimeString = dateTimeValue && this.shiftDateTime(dateTimeValue);
       newDateTimes.push(newDateTimeString);
     }
     dataset[dataTag].Value = newDateTimes;
   }
 
+  // Only the date and the hour change, everything after them is kept as it is
   shiftDateTime = (dateTimeValue: string): string => {
-    const dateTimeFormat = "%Y%m%d%H".slice(0, dateTimeValue.length - 2);
-    const oldDateTime = this.parseDateTime(dateTimeValue);
+    const utcOffset = dateTimeValue.match(/[+-]\d{4}$/)?.[0] ?? "";
+    const dateTime = dateTimeValue.slice(0, dateTimeValue.length - utcOffset.length);
+
+    const oldDateTime = this.parseDateHour(dateTime);
     const newDateTime = new Date(oldDateTime.getTime() + this.offset);
-    let newDateTimeString = this.formatDate(newDateTime, dateTimeFormat);
-    newDateTimeString += dateTimeValue.slice(newDateTimeString.length);
+    const newDateHour = this.formatDateHour(newDateTime).slice(0, dateTime.length);
 
-    return newDateTimeString;
+    return newDateHour + dateTime.slice(newDateHour.length) + utcOffset;
   };
 
-  parseDateTime = (dateTimeValue: string): Date => {
-    // similar to pythons strptime() method
-    const dateString = dateTimeValue;
-    const year = Number(dateString.slice(0, 4));
-    const month = Number(dateString.slice(4, 6)) - 1; // JavaScript months are zero-indexed (0 to 11)
-    const day = Number(dateString.slice(6, 8));
-    const hour = Number(dateString.slice(8, 10));
-    const minute = Number(dateString.slice(10, 12));
-    const second = Number(dateString.slice(12, 14));
-    const milliseconds = Number(dateString.slice(15, dateString.length));
+  // The dates are handled as UTC, so that daylight saving time does not change the shift
+  parseDateHour = (dateTime: string): Date => {
+    const year = Number(dateTime.slice(0, 4));
+    const month = Number(dateTime.slice(4, 6) || 1);
+    const day = Number(dateTime.slice(6, 8) || 1);
+    const hour = Number(dateTime.slice(8, 10));
 
-    return new Date(year, month, day, hour, minute, second, milliseconds);
+    return new Date(Date.UTC(year, month - 1, day, hour));
   };
 
-  formatDate = (date: Date, format: string): string => {
+  formatDateHour = (date: Date): string => {
     const padZero = (value: number, length: number) => String(value).padStart(length, "0");
 
-    const year = padZero(date.getFullYear(), 4);
-    const month = padZero(date.getMonth() + 1, 2); // Months are zero-indexed, so add 1
-    const day = padZero(date.getDate(), 2);
-    const hours = padZero(date.getHours(), 2);
-    const minutes = padZero(date.getMinutes(), 2);
-    const seconds = padZero(date.getSeconds(), 2);
-    const milliseconds = padZero(date.getMilliseconds(), 6);
-
-    return format
-      .replace("%Y", year)
-      .replace("%m", month)
-      .replace("%d", day)
-      .replace("%H", hours)
-      .replace("%M", minutes)
-      .replace("%S", seconds)
-      .replace("%s", milliseconds);
+    return (
+      padZero(date.getUTCFullYear(), 4) +
+      padZero(date.getUTCMonth() + 1, 2) +
+      padZero(date.getUTCDate(), 2) +
+      padZero(date.getUTCHours(), 2)
+    );
   };
 
   zipLongest = (fillValue = "", ...arr: string[]): string[][] => {

@@ -414,6 +414,8 @@ describe("patient", () => {
   });
 
   it("should anonymize date and times when both are present", async () => {
+    // The time of day would not change with a shift by whole days
+    anonymizer = new Anonymizer({ seed: "123" });
     const elementPaths: string[] = [
       "AcquisitionDate",
       "ContentDate",
@@ -516,6 +518,8 @@ describe("patient", () => {
   });
 
   it("should anonymize multivalue date with time pair", async () => {
+    // The time of day would not change with a shift by whole days
+    anonymizer = new Anonymizer({ seed: "123" });
     const originalDate = ["20010401", "20010402"];
     const originalTime = ["120000", "135959"];
     const dataset = loadTestInstance();

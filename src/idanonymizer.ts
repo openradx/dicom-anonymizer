@@ -1,4 +1,5 @@
 import { data, dataSet } from "dcmjs";
+import { ANONYMIZER_NAME } from "./markers";
 import Randomizer from "./randomizer";
 
 class IDAnonymizer {
@@ -32,7 +33,7 @@ class IDAnonymizer {
       await this.replaceID(dataset, dataTag);
       return true;
     } else if (dataTag == this.issuerTag && dataset[dataTag].Value?.some(Boolean)) {
-      dataset[dataTag].Value = ["DICOM_ANONYMIZER"];
+      dataset[dataTag].Value = [ANONYMIZER_NAME];
       return true;
     } else {
       return false;
