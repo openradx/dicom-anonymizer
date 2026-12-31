@@ -1,5 +1,4 @@
 import { dataSet, data } from "dcmjs";
-import { isPrivateTag } from "./utils";
 
 class TagError extends Error {
   constructor(tag: string) {
@@ -50,15 +49,6 @@ class ValueKeeper {
     } else {
       return false;
     }
-  };
-
-  // Private tags are not in the dictionary, so they may contain a date
-  keepsDates = (): boolean => {
-    const { dictionary, punctuateTag } = data.DicomMetaDictionary;
-
-    return this.protectedTags.some(
-      (tag) => isPrivateTag(tag) || ["DA", "DT"].includes(dictionary[punctuateTag(tag)]?.vr),
-    );
   };
 }
 

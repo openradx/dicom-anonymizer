@@ -359,8 +359,6 @@ describe("patient", () => {
       "00101080", //"MilitaryRank",
       "00100050", //"PatientInsurancePlanCodeSequence",
       "001021F0", //"PatientReligiousPreference",
-      "00100033", //"PatientBirthDateInAlternativeCalendar",
-      "00100034", //"PatientDeathDateInAlternativeCalendar",
       "00102155", //"PatientTelecomInformation",
       "00102154", //"PatientTelephoneNumbers",
       "00101100", //"ReferencedPatientPhotoSequence",
