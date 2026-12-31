@@ -89,6 +89,19 @@ describe("custom element handlers", () => {
     expect(item.dict).not.toHaveProperty(PATIENT_AGE);
   });
 
+  it("should be able to remove an element without returning true", async () => {
+    anonymizer.addElementHandler((dataset, tag) => {
+      if (tag === PATIENT_AGE) {
+        delete dataset[tag];
+      }
+      return false;
+    });
+
+    await anonymizer.anonymize(dataset);
+
+    expect(dataset.dict).not.toHaveProperty(PATIENT_AGE);
+  });
+
   it("should be able to remove another element that follows", async () => {
     anonymizer.addElementHandler((dataset, tag) => {
       if (tag === STUDY_DATE) {

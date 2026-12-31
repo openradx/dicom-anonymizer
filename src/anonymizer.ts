@@ -10,7 +10,8 @@ import InstitutionAnonymizer from "./institutionanonymizer";
 import { addMarkers } from "./markers";
 import PNAnonymizer from "./pnanonymizer";
 import PrivatTagAnonymizer from "./privatetaganonymizer";
-import Randomizer from "./randomizer";
+// This import is part of the published types, where some module resolutions need the extension
+import Randomizer from "./randomizer.js";
 import UIAnonymizer from "./uianonymizer";
 import UnwantedElementStripper from "./unwantedelements";
 import ValueKeeper from "./valuekeeper";
@@ -187,6 +188,9 @@ export default class Anonymizer {
         if (tag in dataset && !this.keepingHandlers.has(callback)) {
           delete dataset[tag]._rawValue;
         }
+        return;
+      }
+      if (!(tag in dataset)) {
         return;
       }
     }
