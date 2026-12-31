@@ -13,12 +13,11 @@ class Randomizer {
   }
 
   private calculateResult(hash: Uint8Array): bigint {
-    let result = 0;
+    let result = 0n;
     for (const byte of hash) {
-      result *= 0x100;
-      result += byte;
+      result = result * 0x100n + BigInt(byte);
     }
-    return BigInt(result);
+    return result;
   }
 
   private generateRandomSeed(): string {
