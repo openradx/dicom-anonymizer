@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="DICOM Anonymizer">
+  <rect width="120" height="120" rx="26" fill="#16225C"/>
+  <g fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M37.2 29.5A26 26 0 0 1 82.8 29.5ZM37.2 54.5A26 26 0 0 0 82.8 54.5Z" fill="#fff" stroke="none"/>
+    <path d="M29 42H91" stroke="#F58BD0" stroke-width="13"/>
+    <path d="M23 98C27 86 42 82.5 60 82.5S93 86 97 98" stroke="#fff"/>
+  </g>
+</svg>
