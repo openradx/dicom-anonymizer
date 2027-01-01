@@ -109,8 +109,7 @@ Configuration options for the Anonymizer.
 
 ## Release
 
-1. Set the new version with `npm version <version> --no-git-tag-version` and merge it into `main`.
-2. Create a GitHub release with the version as its tag, for example `0.4.0`. The [publish workflow](.github/workflows/publish.yml) then tests the package and publishes it to npm.
+Create a GitHub release with the new version as its tag, for example `0.4.0`. The [publish workflow](.github/workflows/publish.yml) then tests the package and publishes it to npm with this version. The version in `package.json` is only a placeholder and stays `0.0.0`.
 
 The workflow is registered as a [trusted publisher](https://docs.npmjs.com/trusted-publishers) in the settings of the npm package, with the environment `npm` and permission to run `npm publish`.
 
