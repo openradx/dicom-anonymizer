@@ -1,6 +1,6 @@
 {
   "name": "@openradx/dicom-anonymizer",
-  "version": "0.4.0-beta.0",
+  "version": "0.4.0",
   "description": "A DICOM pseudonymization library for browsers and Node.js.",
   "type": "module",
   "types": "./dist/types/anonymizer.d.ts",
