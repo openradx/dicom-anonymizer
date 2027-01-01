@@ -59,4 +59,5 @@ jobs:
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Publish
-        run: npm publish ./*.tgz
+        # Without the tag beta, npm rejects a prerelease version
+        run: npm publish ./*.tgz ${{ github.event.release.prerelease && '--tag beta' || '' }}

@@ -111,6 +111,8 @@ Configuration options for the Anonymizer.
 
 Create a GitHub release with the new version as its tag, for example `0.4.0`. The [publish workflow](.github/workflows/publish.yml) then tests the package and publishes it to npm with this version. The version in `package.json` is only a placeholder and stays `0.0.0`.
 
+For a prerelease such as `0.5.0-beta.0`, select "Set as a pre-release" in the GitHub release. It is published with the npm tag `beta`, so `npm install` only uses it if asked for.
+
 The workflow is registered as a [trusted publisher](https://docs.npmjs.com/trusted-publishers) in the settings of the npm package, with the environment `npm` and permission to run `npm publish`.
 
 ## License
