@@ -206,6 +206,31 @@ describe("custom element handlers", () => {
       expect(JSON.stringify(dataset.dict)).not.toContain("ORIGINAL");
     });
 
+    // dcmjs writes all of them as an empty sequence or an empty item
+    it.each([
+      ["a missing value", {}],
+      ["null", { Value: null }],
+      ["an empty item", { Value: [null] }],
+    ])("should be able to set a sequence to %s", async (_, value) => {
+      const item = new data.DicomDict({});
+      populateTag(item, "StudyDescription", "ORIGINAL");
+      populateTag(dataset, "ReferencedStudySequence", item.dict);
+      anonymizer.addElementHandler(
+        change(lookupTag("InstanceNumber").tag, (dataset) => {
+          for (const name of ["ReferencedStudySequence", "RequestAttributesSequence"]) {
+            dataset[lookupTag(name).tag] = { vr: "SQ", ...value } as dataSet[string];
+          }
+        }),
+      );
+
+      await anonymizeFile();
+
+      expect(JSON.stringify(dataset.dict)).not.toContain("ORIGINAL");
+      dataset = data.DicomMessage.readFile(dataset.write());
+      expect(dataset.dict).toHaveProperty(lookupTag("ReferencedStudySequence").tag);
+      expect(dataset.dict).toHaveProperty(lookupTag("RequestAttributesSequence").tag);
+    });
+
     it("should keep the raw values of the other elements", async () => {
       populateTag(dataset, "StudyDescription", "ORIGINAL");
       populateTag(dataset, "PatientName", "ORIGINAL^NAME");

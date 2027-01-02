@@ -5,14 +5,18 @@ import { data, dataSet } from "dcmjs";
  * in sequence items. dcmjs makes the same comparison to decide which of both it writes to a file.
  */
 export function deleteOutdatedRawValues(dataset: dataSet) {
-  for (const element of Object.values(dataset)) {
+  // Custom handlers can leave empty items and elements
+  for (const element of Object.values(dataset ?? {})) {
+    if (!element) {
+      continue;
+    }
     if (
       element._rawValue &&
       !isEqual(element.Value, formatRawValue(element.vr, element._rawValue))
     ) {
       delete element._rawValue;
     }
-    if (element.vr == "SQ") {
+    if (element.vr == "SQ" && Array.isArray(element.Value)) {
       for (const item of element.Value) {
         deleteOutdatedRawValues(item);
       }
