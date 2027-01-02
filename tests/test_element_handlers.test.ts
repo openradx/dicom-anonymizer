@@ -1,4 +1,4 @@
-import { data } from "dcmjs";
+import { data, type dataSet } from "dcmjs";
 import { beforeEach, describe, expect, it } from "vitest";
 import Anonymizer, { type ElementHandler } from "../src/anonymizer";
 import { loadMinimalInstance, lookupTag, populateTag } from "./data_for_tests";
@@ -124,6 +124,129 @@ describe("custom element handlers", () => {
     expect(JSON.stringify(dataset.dict)).not.toContain("004D");
     dataset = data.DicomMessage.readFile(dataset.write());
     expect(dataset.dict[PATIENT_AGE].Value).toEqual(["000Y"]);
+  });
+
+  describe("that change an element and return false", () => {
+    const PATIENT_NAME = lookupTag("PatientName").tag;
+    const STUDY_DESCRIPTION = lookupTag("StudyDescription").tag;
+    const RESCALE_SLOPE = lookupTag("RescaleSlope").tag;
+
+    // Calls the change for the element with the tag, and leaves it to the other handlers
+    function change(tag: string, changeElement: (dataset: dataSet) => void): ElementHandler {
+      return (dataset, dataTag) => {
+        if (dataTag === tag) {
+          changeElement(dataset);
+        }
+        return false;
+      };
+    }
+
+    async function anonymizeFile() {
+      dataset = data.DicomMessage.readFile(dataset.write());
+      expect(JSON.stringify(dataset.dict)).toContain("ORIGINAL");
+      await anonymizer.anonymize(dataset);
+    }
+
+    it("should not leave the original value", async () => {
+      populateTag(dataset, "StudyDescription", "ORIGINAL");
+      anonymizer.addElementHandler(
+        change(STUDY_DESCRIPTION, (dataset) => {
+          dataset[STUDY_DESCRIPTION].Value = ["CUSTOM"];
+        }),
+      );
+
+      await anonymizeFile();
+
+      expect(JSON.stringify(dataset.dict)).not.toContain("ORIGINAL");
+      dataset = data.DicomMessage.readFile(dataset.write());
+      expect(dataset.dict[STUDY_DESCRIPTION].Value).toEqual(["CUSTOM"]);
+    });
+
+    it("should not leave the original value of protected tags", async () => {
+      populateTag(dataset, "PatientName", "ORIGINAL^NAME");
+      anonymizer = new Anonymizer({ protectedTags: ["PatientName"] });
+      anonymizer.addElementHandler(
+        change(PATIENT_NAME, (dataset) => {
+          dataset[PATIENT_NAME].Value[0].Alphabetic = "CUSTOM^NAME";
+        }),
+      );
+
+      await anonymizeFile();
+
+      expect(JSON.stringify(dataset.dict)).not.toContain("ORIGINAL");
+      dataset = data.DicomMessage.readFile(dataset.write());
+      expect(dataset.dict[PATIENT_NAME].Value[0].Alphabetic).toEqual("CUSTOM^NAME");
+    });
+
+    it("should not leave the original value in sequence items", async () => {
+      const item = new data.DicomDict({});
+      populateTag(item, "StudyDescription", "ORIGINAL");
+      populateTag(dataset, "ReferencedStudySequence", item.dict);
+      anonymizer.addElementHandler(
+        change(STUDY_DESCRIPTION, (dataset) => {
+          dataset[STUDY_DESCRIPTION].Value = ["CUSTOM"];
+        }),
+      );
+
+      await anonymizeFile();
+
+      expect(JSON.stringify(dataset.dict)).not.toContain("ORIGINAL");
+    });
+
+    it("should not leave the original value of another element", async () => {
+      populateTag(dataset, "StudyDescription", "ORIGINAL");
+      anonymizer.addElementHandler(
+        change(PATIENT_AGE, (dataset) => {
+          dataset[STUDY_DESCRIPTION].Value = ["CUSTOM"];
+        }),
+      );
+
+      await anonymizeFile();
+
+      expect(JSON.stringify(dataset.dict)).not.toContain("ORIGINAL");
+    });
+
+    // dcmjs writes all of them as an empty sequence or an empty item
+    it.each([
+      ["a missing value", {}],
+      ["null", { Value: null }],
+      ["an empty item", { Value: [null] }],
+    ])("should be able to set a sequence to %s", async (_, value) => {
+      const item = new data.DicomDict({});
+      populateTag(item, "StudyDescription", "ORIGINAL");
+      populateTag(dataset, "ReferencedStudySequence", item.dict);
+      anonymizer.addElementHandler(
+        change(lookupTag("InstanceNumber").tag, (dataset) => {
+          for (const name of ["ReferencedStudySequence", "RequestAttributesSequence"]) {
+            dataset[lookupTag(name).tag] = { vr: "SQ", ...value } as dataSet[string];
+          }
+        }),
+      );
+
+      await anonymizeFile();
+
+      expect(JSON.stringify(dataset.dict)).not.toContain("ORIGINAL");
+      dataset = data.DicomMessage.readFile(dataset.write());
+      expect(dataset.dict).toHaveProperty(lookupTag("ReferencedStudySequence").tag);
+      expect(dataset.dict).toHaveProperty(lookupTag("RequestAttributesSequence").tag);
+    });
+
+    it("should keep the raw values of the other elements", async () => {
+      populateTag(dataset, "StudyDescription", "ORIGINAL");
+      populateTag(dataset, "PatientName", "ORIGINAL^NAME");
+      dataset.upsertTag(RESCALE_SLOPE, "DS", ["1.0000"]);
+      anonymizer = new Anonymizer({ protectedTags: ["PatientName"] });
+      anonymizer.addElementHandler(
+        change(STUDY_DESCRIPTION, (dataset) => {
+          dataset[STUDY_DESCRIPTION].Value = ["CUSTOM"];
+        }),
+      );
+
+      await anonymizeFile();
+
+      expect(dataset.dict[RESCALE_SLOPE]._rawValue).toEqual(["1.0000"]);
+      expect(dataset.dict[PATIENT_NAME]._rawValue).toBeDefined();
+    });
   });
 
   it("should be able to derive values from the seed", async () => {

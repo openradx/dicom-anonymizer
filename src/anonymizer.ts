@@ -12,6 +12,7 @@ import PNAnonymizer from "./pnanonymizer";
 import PrivatTagAnonymizer from "./privatetaganonymizer";
 // This import is part of the published types, where some module resolutions need the extension
 import Randomizer from "./randomizer.js";
+import { deleteOutdatedRawValues } from "./rawvalues";
 import UIAnonymizer from "./uianonymizer";
 import UnwantedElementStripper from "./unwantedelements";
 import ValueKeeper from "./valuekeeper";
@@ -154,6 +155,11 @@ export default class Anonymizer {
     const handlers = [...this.customHandlers, ...this.elementHandlers];
     await this.walk(dcmDict.meta, handlers);
     await this.walk(dcmDict.dict, handlers);
+    // Custom handlers can change any element, also without returning true
+    if (this.customHandlers.length > 0) {
+      deleteOutdatedRawValues(dcmDict.meta);
+      deleteOutdatedRawValues(dcmDict.dict);
+    }
     addMarkers(dcmDict);
   }
 
