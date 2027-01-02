@@ -45,6 +45,8 @@ declare module "dcmjs" {
     }
 
     export class ValueRepresentation {
+      static createByTypeString(type: string): ValueRepresentation;
+      applyFormatting(value: unknown): unknown;
       static addTagAccessors(tag: object): any;
     }
 
