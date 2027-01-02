@@ -18,7 +18,11 @@ export default defineConfig({
   },
   publicDir: false,
   test: {
-    environment: "jsdom",
+    // The library has to work in browsers and on servers
+    projects: [
+      { extends: true, test: { name: "browser", environment: "jsdom" } },
+      { extends: true, test: { name: "node", environment: "node" } },
+    ],
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],

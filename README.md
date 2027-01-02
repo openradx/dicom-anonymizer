@@ -10,7 +10,7 @@ DICOM Anonymizer is a TypeScript library designed to anonymize DICOM (Digital Im
 - Customizable anonymization rules
 - Preserves DICOM data structure and integrity
 - Handles complex DICOM elements like sequences
-- Applicable in web browsers
+- Runs in web browsers and in Node.js, with the same results for the same seed
 
 ## Reference: dicognito
 
@@ -57,7 +57,19 @@ await anonymizer.anonymize(dataset);
 const anonymized = dataset.write();
 ```
 
-Without a bundler, load the UMD builds with script tags. They provide the globals `dcmjs` and `Anonymizer`.
+In Node.js, only reading and writing the file is different:
+
+```js
+import { readFile, writeFile } from "node:fs/promises";
+
+const dataset = data.DicomMessage.readFile(new Uint8Array(await readFile("image.dcm")).buffer);
+
+await anonymizer.anonymize(dataset);
+
+await writeFile("anonymized.dcm", new Uint8Array(dataset.write()));
+```
+
+In a browser without a bundler, load the UMD builds with script tags. They provide the globals `dcmjs` and `Anonymizer`.
 
 ```html
 <script src="node_modules/dcmjs/dist/dcmjs.js"></script>
